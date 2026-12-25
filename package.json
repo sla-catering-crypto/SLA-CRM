@@ -1,0 +1,44 @@
+{
+  "name": "sla-crm",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.31.0",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run tests/integration --passWithNoTests",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@carbon/charts": "1.27.28",
+    "@carbon/charts-react": "1.27.28",
+    "@carbon/icons-react": "11.94.0",
+    "@carbon/react": "1.123.0",
+    "@hookform/resolvers": "7.0.29",
+    "decimal.js": "10.6.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "react-is": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "sass": "1.94.2",
+    "typescript": "5.9.3",
+    "vitest": "4.0.16"
+  }
+}

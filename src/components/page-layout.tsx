@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { Breadcrumb, BreadcrumbItem, Column, Grid, InlineNotification, SkeletonText, Tag, Tile } from "@carbon/react";
+import type { ReactNode } from "react";
+
+export interface PageHeaderProps {
+  title: string;
+  description?: string;
+  current?: string;
+  actions?: ReactNode;
+}
+
+export function PageHeader({ title, description, current = title, actions }: PageHeaderProps) {
+  return (
+    <div className="page-header">
+      <Breadcrumb noTrailingSlash>
+        <BreadcrumbItem>
+          <Link href="/">Dashboard</Link>
+        </BreadcrumbItem>
+        {current !== "Dashboard" ? <BreadcrumbItem isCurrentPage>{current}</BreadcrumbItem> : null}
+      </Breadcrumb>
+      <div className="page-header__row">
+        <div>
+          <h1 className="page-header__title">{title}</h1>
+          {description ? <p className="page-header__description">{description}</p> : null}
+        </div>
+        {actions ? <div className="page-header__actions">{actions}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+export function PageContainer({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
+  return <Grid fullWidth className={`page-container ${className}`}>{children}</Grid>;
+}
+
+export function SummaryTile({ label, children, detail }: Readonly<{ label: string; children: ReactNode; detail?: string }>) {
+  return (
+    <Tile className="summary-tile">
+      <p className="summary-tile__label">{label}</p>
+      <div className="summary-tile__value">{children}</div>
+      {detail ? <p className="summary-tile__detail">{detail}</p> : null}
+      <Tag type="cool-gray" size="sm">Demo</Tag>
+    </Tile>
+  );
+}
+
+export function StatusTag({ label, type = "cool-gray" }: Readonly<{ label: string; type?: "blue" | "cool-gray" | "green" | "red" | "warm-gray" }>) {
+  return <Tag type={type}>{label}</Tag>;
+}
+
+export function EmptyState({ title, description, action }: Readonly<{ title: string; description: string; action?: ReactNode }>) {
+  return (
+    <div className="empty-state">
+      <h2>{title}</h2>
+      <p>{description}</p>
+      {action}
+    </div>
+  );
+}
+
+export function LoadingState({ label = "Loading" }: Readonly<{ label?: string }>) {
+  return <div role="status" aria-label={label} className="loading-state"><SkeletonText heading width="40%" /><SkeletonText paragraph lineCount={3} /></div>;
+}
+
+export function ErrorState({ title, message }: Readonly<{ title: string; message: string }>) {
+  return <InlineNotification kind="error" lowContrast hideCloseButton title={title} subtitle={message} />;
+}
+
+export function FormSection({ title, description, children }: Readonly<{ title: string; description?: string; children: ReactNode }>) {
+  return <section className="form-section" aria-labelledby={`section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+    <div className="form-section__heading"><h2 id={`section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{title}</h2>{description ? <p>{description}</p> : null}</div>
+    {children}
+  </section>;
+}
+
+export function ContentColumn({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
+  return <Column sm={4} md={8} lg={16} className={className}>{children}</Column>;
+}
