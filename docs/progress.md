@@ -38,7 +38,6 @@ Phase 1 is completed and verified. Phase 2 has not started; wait for owner revie
 
 ## Known issues
 
-- No Git metadata is present in the workspace, so commit history and repository status cannot be inspected and no commit can be made.
 - No Supabase project, credentials or deployment environment is configured; Phase 2 will establish those foundations.
 - Full WCAG 2.2 AA conformance, assistive technology and production font network policy are not yet independently audited.
 - Integration tests have no cases until a database integration exists.
@@ -46,6 +45,7 @@ Phase 1 is completed and verified. Phase 2 has not started; wait for owner revie
 ## Technical decisions
 
 - Direct dependencies stay pinned; the pnpm lockfile is present. ESLint 10.17.0 runs successfully with Next.js 16.5.3; some bundled plugin peer ranges still report ESLint 9 as their maximum.
+- Git is initialized on `main` and tracks `origin/main`; Phase 0/1 files are committed and pushed.
 - Carbon theme preference uses `system`, `g10`, or `g100`; a pre-hydration script applies the root theme class.
 - Playwright runs against Next.js development server because the safe-draft feature is intentionally disabled in production. The production build is verified separately.
 - See `docs/decisions.md` for recorded technical choices and open business gates.

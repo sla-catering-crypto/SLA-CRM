@@ -85,7 +85,6 @@ The build prints informational Carbon v12 feature-flag notices. They do not fail
 
 - Full WCAG 2.2 AA and assistive-technology verification remains outstanding.
 - Supabase authentication, RLS, audit, database workflows and production identity isolation are Phase 2 work.
-- The supplied workspace has no Git metadata, so no commit or Git status report is available.
 - Confirm the deployment network permits the documented Carbon IBM Plex font CDN.
 
 ## Manual Verification
