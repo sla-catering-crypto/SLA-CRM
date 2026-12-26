@@ -11,7 +11,7 @@ Phase 2 is in progress under the approved Supabase Cloud-only architecture. Appl
 | 0 | COMPLETED | 100% | Phase 0 checks passed under Node 24. | None for Phase 0. |
 | 1 | COMPLETED | 100% | Lint, typecheck, 7 unit tests, 9 Chromium E2E tests, 7 viewport widths in both themes, screenshot capture and production build passed. Integration suite has no cases yet. | Owner review; Phase 2 has not started. |
 | 1.10 | COMPLETED | 100% | Full E2E: 157 passed, 1 screenshot-only skip in Firefox; actual Chromium 200% zoom test passed separately. 11 sizes × 2 themes × 6 routes in both browsers. Lint, typecheck, 7 unit tests and production build passed. | Assistive-technology review remains a release check. |
-| 2 | IN_PROGRESS | 65% implementation; hosted verification pending | TypeScript, lint, unit and build passed; hosted policy/restore checks pending. Public browser suite running. | Review hosted schema; install SQL; bootstrap owner; configure Auth and backup; verify isolation, MFA, recovery and restore. |
+| 2 | IN_PROGRESS | 65% implementation; hosted verification pending | TypeScript, lint, 7 unit tests, 6 public E2E tests, build and high-severity audit passed. 5 hosted integration cases skipped. | Review hosted schema; install SQL; bootstrap owner; configure Auth and backup; verify isolation, MFA, recovery and restore. |
 | 3 | NOT_STARTED | 0% | Not run | Customers, bookings, payments, advances and lifecycle. |
 | 4 | NOT_STARTED | 0% | Not run | Outside Vanta wages and settlements. |
 | 5 | NOT_STARTED | 0% | Not run | Finance, bills, allocations, owner movements and reconciliation. |
@@ -34,6 +34,8 @@ Phase 2 is in progress under the approved Supabase Cloud-only architecture. Appl
 - Updated architecture, decisions, design system, component library, draft recovery, testing, known issues and this progress tracker.
 - Phase 1.10: separated desktop rail and compact drawer states, fixed content offsets and grid gutters, normalized Carbon token spacing, redesigned the synthetic dashboard and summary cards, improved responsive tables and booking form, and retained safe draft recovery.
 - Phase 1.10: verified all six implemented routes at 11 requested sizes in both themes using Chromium and Firefox, including navigation, focus, filtering, mobile record details and 200% effective desktop reflow. A separate real Chromium 200% page-zoom test passed. Captured and visually inspected ten screenshots under `docs/screenshots/phase-1.10/`. Full E2E run passed 157 cases with one intentional Firefox screenshot skip.
+- Phase 2: added official Supabase SSR/JS packages, owner Auth/MFA/recovery routes, active owner/AAL2 guard, identity-scoped safe drafts, and a guarded business settings update. Local typecheck, lint, 7 unit tests, 6 public browser tests, production build and high-severity audit pass. Hosted integration cases remain skipped until installation.
+- Phase 2: prepared ten SQL migrations, consolidated installer, owner bootstrap, policy assertions, encrypted DB/object backup tooling, and a disabled GitHub Actions schedule with failure issue alert. No hosted change or backup was executed.
 
 ## Pending tasks
 

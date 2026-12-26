@@ -8,6 +8,8 @@ Supabase Cloud database backups are useful, but database backups exclude Storage
 
 The backup runner needs protected environment values: `PGDATABASE` as the existing hosted connection string, `SUPABASE_SERVICE_ROLE_KEY` for server-side Storage export, `BACKUP_ENCRYPTION_KEY` as a base64-encoded 32-byte key, `NEXT_PUBLIC_SUPABASE_URL`, and `BACKUP_DIR` on independent storage. These values are not available in this checkout and must be provisioned in a secret manager, never in source or chat. The runner also needs a compatible `pg_dump` client; no local server is required. A private GitHub Actions artifact or an approved external encrypted object store can hold the output, but the owner must approve retention, access, destination, and failure alerts before enabling a schedule.
 
+`.github/workflows/cloud-backup.yml` is a prepared daily schedule that stays inactive until repository variable `SLA_BACKUP_ENABLED=true`. It stores encrypted output as a private GitHub Actions artifact for 30 days and opens/updates a GitHub issue on job failure. Before enabling it, provision repository variable `NEXT_PUBLIC_SUPABASE_URL` and protected secrets `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, and `BACKUP_ENCRYPTION_KEY`; verify that the runner's `pg_dump` client supports the hosted PostgreSQL major version. Confirm that the repository and issue visibility, artifact retention, backup destination and notification path meet the owner's policy. The workflow has not run.
+
 ## Required operations before Phase 2 completion
 
 1. Check the Supabase Cloud plan's database backup/PITR availability and configure it in Dashboard.

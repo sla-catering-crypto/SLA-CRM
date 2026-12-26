@@ -30,11 +30,11 @@ If an authenticated Supabase CLI session becomes available, `supabase link --pro
 1. In Authentication settings, disable public registration/signups. Keep email/password sign-in and password recovery enabled. Configure a working SMTP sender and appropriate hosted Auth rate limits.
 2. Set the project Site URL and allowed redirect URLs to the approved app origins, including `<app-origin>/auth/callback` for recovery. Avoid wildcard production redirects.
 3. Enable TOTP MFA. The application requires AAL2 before workspace entry. Review session lifetime, refresh and revocation settings for the owner account.
-4. Create the initial owner Auth user in Dashboard. Generate a new unique password there. Verify the email and copy its Auth UUID from Dashboard. The previously shared chat password must not be used.
+4. Create the initial owner Auth user in Dashboard using the authorized owner address recorded in `supabase/owner-bootstrap.sql`. Generate a new unique password there. Verify the email and copy its Auth UUID from Dashboard. The previously shared chat password must not be used.
 
 ## 4. Install and bootstrap
 
-Review `supabase/install_phase2.sql` (generated from migrations 001–010 by `node scripts/generate-phase2-install.mjs`). The SQL Editor path runs all ten migrations in one transaction. Run it only after the hosted-state review and authorization. Then replace both UUID and email placeholders in `supabase/owner-bootstrap.sql` with the verified Auth identity and run that script in SQL Editor. It checks the email/UUID match and rejects a second active Super Admin. Do not put a password in SQL.
+Review `supabase/install_phase2.sql` (generated from migrations 001–010 by `node scripts/generate-phase2-install.mjs`). The SQL Editor path runs all ten migrations in one transaction. Run it only after the hosted-state review and authorization. Then replace the UUID placeholder in `supabase/owner-bootstrap.sql` with the verified Auth identity and run that script in SQL Editor. It checks the authorized email/UUID match and rejects a second active Super Admin. Do not put a password in SQL.
 
 The separate files in `supabase/migrations/` are the version-controlled source. Never use the consolidated script and CLI push for the same migration set. The install script writes `public.app_schema_versions` as an independent installation record.
 

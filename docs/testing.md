@@ -11,7 +11,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-Playwright starts the development server for E2E because the Phase 1 safe-draft flow is intentionally available only in development. Production builds disable local draft persistence until Phase 2 supplies authenticated identity isolation.
+Playwright starts the development server for E2E. Safe drafts now use the authenticated owner UUID and are available only by explicit opt-in.
 
 ## Phase 1 coverage
 
@@ -30,4 +30,12 @@ Authentication, authorization, RLS, database constraints, financial workflows, u
 
 The 200% reflow check uses 683px and 960px effective CSS viewports with device pixel ratio 2 to represent 1366px and 1920px desktop widths at 200% scaling. A separate Chromium test sets the browser's own 200% page zoom in a disposable profile, verifies the browser reports half the original CSS viewport and DPR 2, then checks dashboard and booking form geometry at both desktop widths. That profile setting is an internal Chromium preference, so the test asserts the resulting zoom metrics before trusting layout results. Firefox and Chromium use Playwright-managed binaries. Screenshots are saved under `docs/screenshots/phase-1.10/` and were visually inspected after capture.
 
-Phase 1.10 adds no database code, so integration, migration, RLS and financial fixture suites remain inapplicable. `pnpm test:integration` currently exits with no tests.
+Phase 1.10 added no database code, so its earlier integration, migration, RLS and financial fixture suites were inapplicable.
+
+## Phase 2 verification
+
+The default E2E run executes public/anonymous checks across Chromium and Firefox, covering sign-in/recovery pages, anonymous workspace redirects, and 360, 390, 768, 1366 and 1920px widths in both themes. Six cases passed. The prior Phase 1 UI suites are excluded unless `tests/e2e/.auth/owner.json` exists as a local, ignored Playwright storage-state fixture captured after owner MFA. Never commit that fixture or use a real owner account in CI.
+
+`pnpm test:integration` recognizes the hosted RLS cases and skips all five unless `RUN_HOSTED_RLS_TESTS=1` and the hosted public URL/key are provided in the environment. After approved migration installation, run them against synthetic data only. Execute `supabase/tests/phase2-policy-checks.sql` in SQL Editor for grant, RLS, private bucket and single-owner assertions. These hosted checks have not run. Authenticated owner/non-owner flows, password recovery mail, audit/idempotency, backup failure alert and isolated restore also require hosted access before Phase 2 can complete.
+
+The pinned Vitest was updated to 4.1.12 after an audit identified a critical advisory in 4.0.16. The subsequent high-severity dependency audit reported no known vulnerabilities. Local checks after the change: 7 unit tests passed, 5 hosted integration tests skipped, typecheck/lint passed, 6 public E2E tests passed, and production build passed.

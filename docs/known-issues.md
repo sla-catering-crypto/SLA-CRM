@@ -15,10 +15,17 @@
 ## Current known issues
 
 - No production business workflow or persisted business data exists; Phase 1 only supplies a synthetic dashboard and a UI-only booking prototype.
-- No database migration or integration tests exist; these are deferred to Phase 2.
+- Phase 2 migrations and hosted integration tests are prepared but have not been applied or executed against the existing Supabase Cloud project. The hosted schema and migration history still require review.
 - Full WCAG 2.2 AA audit and assistive-technology testing remain unverified; Phase 1 has automated semantic, keyboard and responsive checks.
 - Browser font loading depends on the Carbon documented CDN configuration and must be checked against deployment network policy.
 
 ## Phase 1.10 visual review
 
 No layout defect remains in the ten inspected screenshots or the Chromium and Firefox viewport matrix. Real-device assistive-technology review remains covered by the WCAG audit item above.
+
+## Phase 2 operational blockers
+
+- Initial owner Auth user, disabled public signup, recovery SMTP, TOTP settings and verified owner bootstrap require Supabase Dashboard access.
+- Hosted RLS/Storage isolation, owner recovery, audit and idempotency cannot be claimed verified before migrations are installed and synthetic test identities are available.
+- The encrypted backup workflow is disabled pending protected credentials, approved independent artifact retention/destination, failure-alert drill and an isolated sample restore. Database backups do not include private object contents.
+- Existing Phase 1 authenticated UI regression suites require an ignored MFA-complete storage-state fixture. The anonymous Phase 2 suite runs in CI without one.

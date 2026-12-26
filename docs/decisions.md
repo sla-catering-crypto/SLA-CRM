@@ -22,6 +22,8 @@ This register is authoritative for decisions recorded during implementation. Bus
 | D-P2-03 | Use versioned SQL migrations plus a consolidated SQL Editor transaction because CLI authentication is unavailable in this workspace. Keep owner bootstrap separate and verify UUID/email against Auth. | Engineering | 26-12-2026 | Approved Cloud-only migration workflow. | SQL review and hosted history comparison pending. |
 | D-P2-04 | Keep the Phase 5 bill bucket private and deny all object operations until upload validation and ownership policies exist. | Engineering | 26-12-2026 | Default-deny requirement. | Hosted Storage test pending. |
 | D-P2-05 | Prepare AES-256-GCM encrypted `pg_dump` and independent bill-object export tooling; activate schedule, alerts and restore only after protected credentials and destination exist. | Engineering | 26-12-2026 | Phase 2 recovery scope and missing hosted backup access. | Restore drill and failure alert pending. |
+| D-P2-06 | Update Vitest to patched stable 4.1.12 and include hosted integration tests in the runner; keep them gated until approved hosted installation. | Engineering | 26-12-2026 | High-severity dependency audit and test runner configuration review. | Audit has no known vulnerabilities; 7 unit tests pass and 5 hosted cases skip as intended. |
+| D-P2-07 | Prepare a disabled daily GitHub Actions encrypted backup workflow with an issue alert; require owner approval for credentials, destination, 30-day artifact retention and activation. | Engineering | 26-12-2026 | Phase 2 backup requirement and no privileged credentials in the checkout. | Workflow, alert and isolated restore not yet run. |
 
 ## Open business decision gates
 
