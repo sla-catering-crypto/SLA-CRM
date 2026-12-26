@@ -19,13 +19,11 @@ import { ConfirmationModal } from "@/components/confirmation-modal";
 import { DraftRecoveryNotification } from "@/components/draft-recovery-notification";
 import { FormSection, PageContainer, PageHeader } from "@/components/page-layout";
 import { deleteSafeDraft, readSafeDraft, saveSafeDraft } from "@/features/drafts/indexed-db";
-import { PHASE_ONE_DEMO_IDENTITY, type SafeDraftSession } from "@/features/drafts/safe-draft";
+import { type SafeDraftSession } from "@/features/drafts/safe-draft";
 import { bookingFormSchema, createBookingDefaults, createEmptySession, type BookingFormValues, type BookingSessionValues } from "./booking-schema";
 
 type DraftState = "none" | "available" | "saved" | "error" | "storage-denied";
 
-const draftOptInKey = "sla-crm.safe-draft-opt-in.v1";
-const demoDraftsAvailable = process.env.NODE_ENV === "development";
 const subscribeToHydration = () => () => undefined;
 
 function FieldError({ message, id }: Readonly<{ message?: string; id: string }>) {
@@ -115,7 +113,8 @@ function toRestoredSession(session: SafeDraftSession): BookingSessionValues {
   };
 }
 
-export function BookingForm() {
+export function BookingForm({ identityKey }: { identityKey: string }) {
+  const draftOptInKey = `sla-crm.safe-draft-opt-in.v1.${identityKey}`;
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const { register, control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -128,13 +127,12 @@ export function BookingForm() {
   const [pendingRemoval, setPendingRemoval] = useState<number | null>(null);
   const [draftEnabled, setDraftEnabled] = useState(false);
   const [draftState, setDraftState] = useState<DraftState>("none");
-  const [draftChecked, setDraftChecked] = useState(!demoDraftsAvailable);
+  const [draftChecked, setDraftChecked] = useState(false);
   const [prototypeValidated, setPrototypeValidated] = useState(false);
-  const [draftOptInSupported, setDraftOptInSupported] = useState(demoDraftsAvailable);
+  const [draftOptInSupported, setDraftOptInSupported] = useState(true);
   const sessionCounter = useRef(0);
 
   useEffect(() => {
-    if (!demoDraftsAvailable) return;
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
@@ -148,12 +146,12 @@ export function BookingForm() {
       }
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [draftOptInKey]);
 
   useEffect(() => {
-    if (!draftEnabled || !draftChecked || !demoDraftsAvailable) return;
+    if (!draftEnabled || !draftChecked) return;
     let cancelled = false;
-    readSafeDraft(PHASE_ONE_DEMO_IDENTITY)
+    readSafeDraft(identityKey)
       .then((record) => {
         if (!cancelled && record) setDraftState("available");
       })
@@ -164,17 +162,17 @@ export function BookingForm() {
         if (!cancelled) setDraftChecked(true);
       });
     return () => { cancelled = true; };
-  }, [draftEnabled, draftChecked]);
+  }, [draftEnabled, draftChecked, identityKey]);
 
   useEffect(() => {
-    if (!draftEnabled || !draftChecked || draftState === "available" || !demoDraftsAvailable || !watchedSessions) return;
+    if (!draftEnabled || !draftChecked || draftState === "available" || !watchedSessions) return;
     const timer = window.setTimeout(() => {
-      saveSafeDraft(PHASE_ONE_DEMO_IDENTITY, watchedSessions)
+      saveSafeDraft(identityKey, watchedSessions)
         .then(() => setDraftState("saved"))
         .catch(() => setDraftState("storage-denied"));
     }, 650);
     return () => window.clearTimeout(timer);
-  }, [draftEnabled, draftChecked, draftState, watchedSessions]);
+  }, [draftEnabled, draftChecked, draftState, watchedSessions, identityKey]);
 
   const addSession = () => {
     const session = createEmptySession();
@@ -185,7 +183,7 @@ export function BookingForm() {
 
   const restoreDraft = async () => {
     try {
-      const record = await readSafeDraft(PHASE_ONE_DEMO_IDENTITY);
+      const record = await readSafeDraft(identityKey);
       if (!record) {
         setDraftState("none");
         return;
@@ -202,7 +200,7 @@ export function BookingForm() {
 
   const discardDraft = async () => {
     try {
-      await deleteSafeDraft(PHASE_ONE_DEMO_IDENTITY);
+      await deleteSafeDraft(identityKey);
       setDraftState("none");
     } catch {
       setDraftState("storage-denied");
@@ -215,7 +213,7 @@ export function BookingForm() {
     setDraftState("none");
     try {
       window.localStorage.setItem(draftOptInKey, enabled ? "yes" : "no");
-      if (!enabled) void deleteSafeDraft(PHASE_ONE_DEMO_IDENTITY).catch(() => setDraftState("storage-denied"));
+      if (!enabled) void deleteSafeDraft(identityKey).catch(() => setDraftState("storage-denied"));
     } catch {
       setDraftEnabled(false);
       setDraftOptInSupported(false);
@@ -266,16 +264,15 @@ export function BookingForm() {
           <Button type="button" kind="tertiary" renderIcon={Add} onClick={addSession}>Add meal session</Button>
         </FormSection>
 
-        <FormSection title="Safe local recovery" description="Recovery is opt-in and limited to the synthetic development identity on this device.">
+        <FormSection title="Safe local recovery" description="Recovery is opt-in and separated by your signed-in identity on this device.">
           <Checkbox
             id="draft-opt-in"
-            labelText="Allow safe session details to be saved on this trusted demo device"
+            labelText="Allow safe session details to be saved on this trusted device"
             checked={draftEnabled}
             disabled={!draftOptInSupported}
             onChange={(_event, { checked }) => setOptIn(checked)}
           />
           <p className="sensitive-warning">{isDirty ? "Unsaved contact and other sensitive fields remain only in this tab. " : ""}Names, mobile numbers, venues, notes, menus, prices, staff, payments and attachments are never included in a local draft. Re-enter those fields after recovery.</p>
-          {!demoDraftsAvailable ? <InlineNotification kind="info" lowContrast hideCloseButton title="Production draft restore is disabled" subtitle="Authenticated identity isolation is not available until Phase 2." /> : null}
         </FormSection>
 
         {prototypeValidated ? <InlineNotification kind="success" lowContrast hideCloseButton title="Prototype fields passed validation" subtitle="No booking was saved. This screen has no database or financial write connection." /> : null}

@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { SideNav, SideNavItems, SideNavLink } from "@carbon/react";
+import { Currency, Dashboard, Restaurant, Settings, UserMultiple } from "@carbon/icons-react";
 import { usePathname } from "next/navigation";
-import type { RefObject } from "react";
+import type { ComponentType, MouseEventHandler, RefObject } from "react";
 
 interface NavigationItem {
   label: string;
   href: string;
   visible: boolean;
+  icon?: ComponentType;
 }
 
 const navigationItems: NavigationItem[] = [
-  { label: "Dashboard", href: "/", visible: true },
-  { label: "Customers", href: "/customers", visible: true },
-  { label: "Outside Vanta", href: "/outside-vanta", visible: true },
-  { label: "Finance", href: "/finance", visible: true },
-  { label: "Settings", href: "/settings", visible: true },
+  { label: "Dashboard", href: "/", visible: true, icon: Dashboard },
+  { label: "Customers", href: "/customers", visible: true, icon: UserMultiple },
+  { label: "Outside Vanta", href: "/outside-vanta", visible: true, icon: Restaurant },
+  { label: "Finance", href: "/finance", visible: true, icon: Currency },
+  { label: "Settings", href: "/settings", visible: true, icon: Settings },
   { label: "Calendar", href: "/calendar", visible: false },
   { label: "Reports", href: "/reports", visible: false },
   { label: "Notifications", href: "/notifications", visible: false },
@@ -25,12 +27,13 @@ const navigationItems: NavigationItem[] = [
 
 interface AppSidebarProps {
   expanded: boolean;
-  isMobile: boolean;
+  isCompact: boolean;
   onNavigate: () => void;
+  onOverlayClick: MouseEventHandler<HTMLDivElement>;
   navRef: RefObject<HTMLElement | null>;
 }
 
-export function AppSidebar({ expanded, isMobile, onNavigate, navRef }: AppSidebarProps) {
+export function AppSidebar({ expanded, isCompact, onNavigate, onOverlayClick, navRef }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -38,7 +41,11 @@ export function AppSidebar({ expanded, isMobile, onNavigate, navRef }: AppSideba
       aria-label="Primary navigation"
       ref={navRef}
       expanded={expanded}
-      isPersistent={!isMobile}
+      isPersistent={!isCompact}
+      isRail={!isCompact && !expanded}
+      addMouseListeners={false}
+      addFocusListeners={false}
+      onOverlayClick={onOverlayClick}
       className="app-sidebar"
     >
       <SideNavItems isSideNavExpanded={expanded}>
@@ -49,6 +56,9 @@ export function AppSidebar({ expanded, isMobile, onNavigate, navRef }: AppSideba
             href={item.href}
             isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
             isSideNavExpanded={expanded}
+            renderIcon={item.icon}
+            aria-label={item.label}
+            title={!isCompact && !expanded ? item.label : undefined}
             onClick={onNavigate}
           >
             {item.label}

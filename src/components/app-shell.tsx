@@ -5,17 +5,18 @@ import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 import { NetworkStatus } from "./network-status";
 
-export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [navigationOpen, setNavigationOpen] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
+export function AppShell({ children, identityKey, displayName }: Readonly<{ children: React.ReactNode; identityKey: string; displayName: string }>) {
+  const [desktopExpanded, setDesktopExpanded] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 65.99rem)");
     const sync = () => {
-      setIsMobile(media.matches);
-      setNavigationOpen(!media.matches);
+      setIsCompact(media.matches);
+      setDrawerOpen(false);
     };
     sync();
     media.addEventListener("change", sync);
@@ -23,12 +24,14 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
   }, []);
 
   useEffect(() => {
-    if (!isMobile || !navigationOpen) return;
+    if (!isCompact || !drawerOpen) return;
     const nav = navRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     nav?.querySelector<HTMLElement>("a[href]")?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setNavigationOpen(false);
+        setDrawerOpen(false);
         menuButtonRef.current?.focus();
         return;
       }
@@ -46,21 +49,31 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
       }
     };
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isMobile, navigationOpen]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isCompact, drawerOpen]);
 
-  const navOpen = navigationOpen;
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    menuButtonRef.current?.focus();
+  };
+  const navigationOpen = isCompact ? drawerOpen : desktopExpanded;
   return (
-    <div className={`app-shell${navOpen ? " app-shell--navigation-open" : " app-shell--navigation-collapsed"}${isMobile && navOpen ? " app-shell--mobile-navigation-open" : ""}`}>
-      <AppHeader navigationOpen={navigationOpen} menuButtonRef={menuButtonRef} onNavigationToggle={() => setNavigationOpen((open) => !open)} />
+    <div className={`app-shell${desktopExpanded ? " app-shell--desktop-expanded" : " app-shell--desktop-collapsed"}${drawerOpen ? " app-shell--overlay-open" : ""}`}>
+      <AppHeader identityKey={identityKey} displayName={displayName} navigationOpen={navigationOpen} compactNavigationOpen={isCompact && drawerOpen} menuButtonRef={menuButtonRef} onNavigationToggle={() => {
+        if (isCompact) setDrawerOpen((open) => !open);
+        else setDesktopExpanded((expanded) => !expanded);
+      }} />
       <AppSidebar
         expanded={navigationOpen}
-        isMobile={isMobile}
+        isCompact={isCompact}
         navRef={navRef}
-        onNavigate={() => { if (isMobile) setNavigationOpen(false); }}
+        onNavigate={() => { if (isCompact) closeDrawer(); }}
+        onOverlayClick={closeDrawer}
       />
-      {isMobile && navigationOpen ? <button className="app-shell__scrim" aria-label="Close navigation" onClick={() => setNavigationOpen(false)} /> : null}
-      <div className="app-shell__body">
+      <div className="app-shell__body" inert={isCompact && drawerOpen}>
         <NetworkStatus />
         <main id="main-content" tabIndex={-1}>{children}</main>
       </div>

@@ -2,16 +2,16 @@
 
 ## Application shape
 
-SLA_CRM is a modular monolith in one Next.js App Router application. Pages and shared layouts use Server Components by default. Interactive Carbon controls, theme state, responsive navigation, form state, network status and safe local draft recovery use Client Components at narrow boundaries.
+SLA_CRM is a modular monolith in one Next.js App Router application. Pages and shared layouts use Server Components by default. Interactive Carbon controls, theme state, responsive navigation, form state, network status and safe local draft recovery use Client Components at narrow boundaries. Phase 2 uses the existing Supabase Cloud project directly; Docker and local PostgreSQL are outside the approved workflow.
 
 ```mermaid
 flowchart TD
     Browser[Browser: Carbon UI, theme, booking prototype] --> AppRouter[Next.js App Router]
-    AppRouter --> Shell[Protected workspace shell (auth arrives in P2)]
+    AppRouter --> Shell[Protected workspace shell: active owner and AAL2]
     Shell --> Features[Feature modules: dashboard, bookings, customers, finance]
     Features --> Pure[Pure validation, formatting and draft allowlist utilities]
-    Features -. P2 .-> Services[Server actions and service layer]
-    Services -. P2 .-> Supabase[Supabase Auth, Postgres, Storage]
+    Features --> Services[Server actions and service layer]
+    Services --> Supabase[Hosted Supabase Auth, Postgres, Storage]
 ```
 
 ## Phase 1 boundaries
@@ -24,7 +24,16 @@ flowchart TD
 - `src/lib/format`: Indian currency, number, date and time presentation helpers.
 - `src/styles`: shared Sass rules. Carbon owns component styling and theme tokens.
 
-Phase 1 has no database, auth session, server action, financial calculation or real business record. Dashboard figures and profile identity are explicitly synthetic. The booking screen does not submit data. The draft adapter accepts a caller-supplied identity key and Phase 1 uses a fixed synthetic identity. Draft persistence is enabled only in development and disabled in production until a later authenticated identity integration is supplied.
+The dashboard and booking form still use synthetic demonstration data and do not post business records. Phase 2 adds hosted Auth clients, server authorization, owner MFA, recovery, and a business-settings mutation. The draft adapter now uses the verified Auth UUID, including in the opt-in key; it remains an explicit allowlist of non-sensitive session fields.
+
+## Phase 2 security and data flow
+
+- `src/proxy.ts` refreshes Supabase SSR cookies. Protected Server Components call `requireOwner`, which checks the live Auth user, an active `super_admin` profile, and AAL2 before rendering. Every protected Server Action calls the same authorization helper again.
+- Login, logout, password recovery and reset use Supabase Auth. MFA enrollment and challenge verification use TOTP. Dashboard Auth settings must disable public signup; no registration route exists.
+- The browser receives only the Supabase publishable key. SQL functions run with a fixed empty `search_path` and recheck owner/AAL2. RLS blocks anonymous and non-owner access. The private bill bucket has no object policies until validated Phase 5 uploads are implemented.
+- Business-settings writes use one database function to update the row and append an audit entry atomically. Future financial writes will use the mutation-request key and hash in their own database transactions.
+- The app reads `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_APP_URL` from `.env.local` locally and protected deployment environment variables in Vercel. No secret appears in tracked source.
+- The hosted migration workflow and owner bootstrap are in `docs/supabase-cloud-setup.md`; backup and restoration responsibilities are in `docs/backup-recovery.md`.
 
 ## Theme flow
 

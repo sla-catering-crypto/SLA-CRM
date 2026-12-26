@@ -33,6 +33,15 @@ Before performing any development, read:
 The SLA_CRM Development Plan revision 1.2 is the primary
 development specification.
 
+### Phase 2 approved architecture override (26-12-2026)
+
+- Use the existing Supabase Cloud project `rjjhcmoquthgzwxlmmlq` directly for Auth, PostgreSQL, RLS, Storage, profiles, audit and settings.
+- Do not install or require Docker or a local PostgreSQL server. Do not run `supabase start`, `supabase db reset`, or create another Supabase project.
+- Read `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_APP_URL` from ignored `.env.local`. Keep `.env.example` as placeholders only. Never store a service-role key in browser code.
+- Inspect hosted objects and migration history before installation. Prepare timestamped SQL in `supabase/migrations/` and a consolidated SQL Editor script. Apply hosted changes only after explicit authorization and schema review.
+- Create the initial Auth user through Supabase Dashboard when privileged CLI credentials are absent. Verify the UUID and email before running `supabase/owner-bootstrap.sql`. Disable public registration in Dashboard.
+- Maintain independent encrypted database and private-object backups; Supabase database backups do not include object contents. Document Dashboard configuration and restoration.
+
 Inspect the existing repository before making changes.
 
 Never silently remove, simplify or change a confirmed requirement.

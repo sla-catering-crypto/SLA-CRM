@@ -18,3 +18,7 @@
 - No database migration or integration tests exist; these are deferred to Phase 2.
 - Full WCAG 2.2 AA audit and assistive-technology testing remain unverified; Phase 1 has automated semantic, keyboard and responsive checks.
 - Browser font loading depends on the Carbon documented CDN configuration and must be checked against deployment network policy.
+
+## Phase 1.10 visual review
+
+No layout defect remains in the ten inspected screenshots or the Chromium and Firefox viewport matrix. Real-device assistive-technology review remains covered by the WCAG audit item above.

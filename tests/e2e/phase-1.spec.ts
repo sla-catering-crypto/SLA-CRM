@@ -107,7 +107,7 @@ test("safe draft restores allowlisted fields and excludes sensitive booking data
   await page.reload();
   await expect(page.getByRole("region", { name: "Draft recovery" })).toBeVisible();
   mkdirSync(screenshotDirectory, { recursive: true });
-  await page.screenshot({ path: resolve(screenshotDirectory, "draft-recovery-notification.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "draft-recovery-notification.png"), fullPage: true, caret: "initial" });
   await page.getByRole("button", { name: "Restore session details" }).click();
   await expect(page.getByLabel("Service date")).toHaveValue("2026-12-29");
   await expect(page.getByLabel("Expected plates")).toHaveValue("175");
@@ -156,19 +156,19 @@ test("captures the requested dashboard and booking screenshots", async ({ page }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-desktop-light.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-desktop-light.png"), fullPage: true, caret: "initial" });
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-desktop-dark.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-desktop-dark.png"), fullPage: true, caret: "initial" });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-mobile-light.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-mobile-light.png"), fullPage: true, caret: "initial" });
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-mobile-dark.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "dashboard-mobile-dark.png"), fullPage: true, caret: "initial" });
 
   await page.setViewportSize({ width: 1366, height: 1100 });
   await page.goto("/bookings/new");
-  await page.screenshot({ path: resolve(screenshotDirectory, "booking-form.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "booking-form.png"), fullPage: true, caret: "initial" });
   await page.getByRole("button", { name: "Add meal session" }).click();
-  await page.screenshot({ path: resolve(screenshotDirectory, "multi-session-booking-form.png"), fullPage: true });
+  await page.screenshot({ path: resolve(screenshotDirectory, "multi-session-booking-form.png"), fullPage: true, caret: "initial" });
 });

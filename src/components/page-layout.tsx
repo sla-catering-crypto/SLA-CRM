@@ -33,13 +33,12 @@ export function PageContainer({ children, className = "" }: Readonly<{ children:
   return <Grid fullWidth className={`page-container ${className}`}>{children}</Grid>;
 }
 
-export function SummaryTile({ label, children, detail }: Readonly<{ label: string; children: ReactNode; detail?: string }>) {
+export function SummaryTile({ label, children, detail, icon }: Readonly<{ label: string; children: ReactNode; detail?: string; icon?: ReactNode }>) {
   return (
     <Tile className="summary-tile">
-      <p className="summary-tile__label">{label}</p>
+      <div className="summary-tile__heading"><p className="summary-tile__label">{label}</p>{icon ? <span className="summary-tile__icon" aria-hidden="true">{icon}</span> : null}</div>
       <div className="summary-tile__value">{children}</div>
       {detail ? <p className="summary-tile__detail">{detail}</p> : null}
-      <Tag type="cool-gray" size="sm">Demo</Tag>
     </Tile>
   );
 }
@@ -74,5 +73,5 @@ export function FormSection({ title, description, children }: Readonly<{ title: 
 }
 
 export function ContentColumn({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
-  return <Column sm={4} md={8} lg={16} className={className}>{children}</Column>;
+  return <Column sm={4} md={8} lg={16} className={`content-column ${className}`}>{children}</Column>;
 }
