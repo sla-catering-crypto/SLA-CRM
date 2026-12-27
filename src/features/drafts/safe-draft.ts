@@ -1,6 +1,5 @@
 export const SAFE_DRAFT_SCHEMA_VERSION = 1;
 export const SAFE_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
-export const PHASE_ONE_DEMO_IDENTITY = "sla-crm-phase1-synthetic-user";
 export const SAFE_MEAL_TYPES = ["breakfast", "lunch", "dinner", "tea", "other"] as const;
 
 export type SafeMealType = (typeof SAFE_MEAL_TYPES)[number];

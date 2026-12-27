@@ -68,3 +68,13 @@ Finish and verify Phase 2. Do not begin Phase 3 until all Phase 2 acceptance cri
 ## Overall Progress
 
 Phase 0, 1 and 1.10 are recorded complete. Phase 2 is in progress and cannot be declared complete from local-only checks.
+
+## Revalidation on 26-12-2026
+
+- The three required environment variable names are present in ignored `.env.local`; the configured project URL matches the approved project. A read-only request to the hosted Auth settings endpoint returned HTTP 401 `Invalid API key`. The key value was not recorded. Correct it from Supabase Dashboard before attempting owner login or hosted Auth verification.
+- `pnpm lint`, `pnpm typecheck`, 7 unit tests, all 6 public E2E tests (Chromium and Firefox), `pnpm build`, and `pnpm audit --prod` passed using Node 24.24.0 and pnpm 10.31.0. Five hosted RLS integration tests remain skipped.
+- The consolidated install script regenerated with no content diff. No hosted schema/history query or database mutation was made because Supabase CLI is unavailable and no authenticated Dashboard session is connected. Migrations remain prepared and unapplied.
+
+## Follow-up after operator installation
+
+The owner reports running `install_phase2.sql` and seeing tables created; this has not yet been verified against `app_schema_versions`. The `.env.local` publishable key was corrected, and a read-only request to the approved project's Auth settings endpoint now returns HTTP 200. That response reports `disable_signup=false`, so public signup remains a required Dashboard change. Owner login and profile bootstrap are still unverified.

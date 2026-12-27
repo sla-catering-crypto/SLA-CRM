@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run tests/integration --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:phase3:script": "node scripts/generate-phase3-install.mjs",
+    "db:phase4:script": "node scripts/generate-phase4-install.mjs",
+    "db:phase5:script": "node scripts/generate-phase5-install.mjs"
   },
   "dependencies": {
     "@carbon/charts": "1.27.28",

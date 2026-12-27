@@ -375,7 +375,14 @@
 .search-toolbar {
   display: flex;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: spacing.$spacing-05;
+}
+
+.search-toolbar > .cds--search,
+.search-toolbar > .cds--select {
+  min-width: 12rem;
+  flex: 1 1 14rem;
 }
 
 .empty-state {
@@ -422,6 +429,106 @@
   min-width: 0;
 }
 
+.booking-payment-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: spacing.$spacing-07;
+  align-items: start;
+}
+
+.policy-resolution-link {
+  margin: 0 0 var(--cds-spacing-05);
+}
+
+.booking-financial-summary {
+  min-width: 0;
+  padding: spacing.$spacing-06;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.booking-financial-summary__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  margin-bottom: spacing.$spacing-05;
+}
+
+.booking-financial-summary__heading h2 {
+  margin: 0;
+}
+
+.booking-financial-summary dl {
+  display: grid;
+  gap: spacing.$spacing-04;
+  margin: 0;
+}
+
+.booking-financial-summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+}
+
+.booking-financial-summary dt,
+.booking-financial-summary dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-financial-summary dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-financial-summary__total,
+.booking-financial-summary__balance {
+  padding-top: spacing.$spacing-04;
+  border-top: 1px solid var(--cds-border-subtle-01);
+  font-weight: 600;
+}
+
+.booking-financial-summary__total {
+  font-size: 1.125rem;
+}
+
+.booking-financial-summary__tax {
+  margin: spacing.$spacing-05 0 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}
+
+.settings-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: spacing.$spacing-06;
+}
+
+.business-policy-editor,
+.business-policy-editor__section {
+  display: grid;
+  gap: spacing.$spacing-05;
+}
+
+.business-policy-editor__section {
+  padding: spacing.$spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.business-policy-editor__section h3,
+.business-policy-editor__section p {
+  margin: 0;
+}
+
+.policy-history-list {
+  display: grid;
+  gap: spacing.$spacing-04;
+  padding-left: spacing.$spacing-06;
+}
+
 .booking-session-list {
   display: grid;
   gap: spacing.$spacing-06;
@@ -439,6 +546,119 @@
 
 .booking-session__actions {
   padding: 0 spacing.$spacing-06 spacing.$spacing-06;
+}
+
+.staff-assignment-editor {
+  display: grid;
+  gap: spacing.$spacing-05;
+  min-width: 0;
+}
+
+.staff-assignment-row {
+  display: grid;
+  gap: spacing.$spacing-05;
+  min-width: 0;
+  padding: spacing.$spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+}
+
+.staff-assignment-row__heading,
+.staff-assignment-row__heading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-03;
+  flex-wrap: wrap;
+}
+
+.staff-assignment-row__heading h3 {
+  margin: 0;
+}
+
+.staff-assignment-sessions {
+  display: grid;
+  gap: spacing.$spacing-03;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.staff-assignment-sessions legend {
+  margin-bottom: spacing.$spacing-03;
+  font-weight: 600;
+}
+
+.staff-salary-summary,
+.staff-payment-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: spacing.$spacing-04;
+  margin: 0;
+}
+
+.staff-salary-summary > div,
+.staff-payment-summary > div {
+  display: grid;
+  gap: spacing.$spacing-02;
+  padding: spacing.$spacing-04;
+  background: var(--cds-layer-01);
+}
+
+.staff-salary-summary dt,
+.staff-payment-summary dt {
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}
+
+.staff-salary-summary dd,
+.staff-payment-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.outside-vanta-directory__filters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: spacing.$spacing-04;
+  margin-bottom: spacing.$spacing-05;
+}
+
+.outside-vanta-directory__actions,
+.outside-vanta-directory__links,
+.dashboard-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-04;
+  flex-wrap: wrap;
+}
+
+.outside-event-financial-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: spacing.$spacing-05;
+}
+
+.booking-financial-summary--internal {
+  border-inline-start: 0.25rem solid var(--cds-support-info);
+}
+
+.staff-payment-history {
+  display: grid;
+  gap: spacing.$spacing-03;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-payment-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  flex-wrap: wrap;
+  padding: spacing.$spacing-04 0;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
 }
 
 .menu-editor {
@@ -466,7 +686,7 @@
 
 .menu-editor__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(10rem, 2fr) repeat(2, minmax(8rem, 1fr)) minmax(9rem, 1fr) auto;
   align-items: end;
   gap: spacing.$spacing-04;
   min-width: 0;
@@ -474,6 +694,12 @@
 
 .menu-editor__row > .cds--text-input-wrapper {
   min-width: 0;
+}
+
+.menu-editor__row > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-02;
 }
 
 .sensitive-warning {
@@ -511,11 +737,247 @@
   padding: 0 spacing.$spacing-05;
 }
 
-.demo-only-note {
+.settings-deferred-note {
   margin-top: spacing.$spacing-06;
   color: var(--cds-text-secondary);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.finance-page,
+.finance-page * {
+  min-width: 0;
+}
+
+.finance-month-toolbar,
+.finance-section__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-05;
+  flex-wrap: wrap;
+}
+
+.finance-month-toolbar {
+  padding: spacing.$spacing-05;
+  background: var(--cds-layer-01);
+  border-inline-start: 0.25rem solid var(--cds-border-interactive);
+}
+
+.finance-period-controls {
+  display: grid;
+  gap: spacing.$spacing-04;
+  flex: 1 1 38rem;
+}
+
+.finance-period-controls nav,
+.finance-quick-actions,
+.finance-form-actions,
+.finance-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-04;
+  flex-wrap: wrap;
+}
+
+.finance-period-controls nav a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.finance-period-controls form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  align-items: end;
+  gap: spacing.$spacing-04;
+}
+
+.finance-report-grid,
+.finance-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: spacing.$spacing-05;
+}
+
+.finance-report-card,
+.finance-account-card,
+.finance-purchase-card,
+.finance-item-card {
+  display: grid;
+  gap: spacing.$spacing-04;
+  padding: spacing.$spacing-05;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.finance-report-card h2,
+.finance-account-card h2,
+.finance-purchase-card h3 {
+  margin: 0;
+}
+
+.finance-report-card dl,
+.finance-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: spacing.$spacing-04;
+  margin: 0;
+}
+
+.finance-report-card dl > div,
+.finance-details-grid > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: spacing.$spacing-04;
+  padding-bottom: spacing.$spacing-03;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.finance-report-card dt,
+.finance-details-grid dt {
+  color: var(--cds-text-secondary);
+}
+
+.finance-report-card dd,
+.finance-details-grid dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-details-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.finance-account-card strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-section {
+  display: grid;
+  gap: spacing.$spacing-05;
+  padding: spacing.$spacing-06;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.finance-form {
+  display: grid;
+  gap: spacing.$spacing-06;
+  width: 100%;
+}
+
+.finance-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: spacing.$spacing-05;
+}
+
+.finance-fieldset {
+  display: grid;
+  gap: spacing.$spacing-05;
+  min-width: 0;
+  padding: spacing.$spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.finance-fieldset legend {
+  padding-inline: spacing.$spacing-03;
+  font-weight: 600;
+}
+
+.finance-mode-switch span,
+.finance-inline-note {
+  color: var(--cds-text-secondary);
+}
+
+.finance-total-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: spacing.$spacing-04;
+  padding: spacing.$spacing-05;
+  background: var(--cds-layer-accent-01);
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-total-panel p {
+  margin: 0;
+}
+
+.finance-total-panel strong {
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.finance-line-total {
+  align-self: end;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-camera-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.finance-file-row,
+.finance-purchase-card header,
+.finance-purchase-card__totals,
+.finance-movement-list li,
+.finance-due-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  flex-wrap: wrap;
+}
+
+.finance-purchase-list,
+.finance-movement-list,
+.finance-due-list {
+  display: grid;
+  gap: spacing.$spacing-04;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.finance-purchase-card__totals > div {
+  display: grid;
+  gap: spacing.$spacing-02;
+}
+
+.finance-filter-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: spacing.$spacing-04;
+}
+
+.finance-filter-form input,
+.finance-filter-form select {
+  width: 100%;
+}
+
+.finance-missing-bill {
+  color: var(--cds-support-warning);
+  font-weight: 600;
+}
+
+.finance-unavailable-note {
+  padding: spacing.$spacing-05;
+  border-inline-start: 0.25rem solid var(--cds-support-warning);
+  background: var(--cds-layer-01);
 }
 
 @container dashboard (min-width: 31rem) {
@@ -525,6 +987,15 @@
 }
 
 @media (min-width: 66rem) {
+  .booking-payment-summary-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+  }
+
+  .booking-financial-summary {
+    position: sticky;
+    top: spacing.$spacing-07;
+  }
+
   @container dashboard (min-width: 60rem) {
     .summary-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -642,6 +1113,64 @@
     gap: spacing.$spacing-05;
   }
 
+  .outside-vanta-directory__filters,
+  .outside-event-financial-summary,
+  .staff-salary-summary,
+  .staff-payment-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staff-assignment-row__heading > div,
+  .staff-assignment-row__heading > div > .cds--btn {
+    width: 100%;
+  }
+
+  .settings-toggle-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu-editor__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finance-period-controls form,
+  .finance-report-grid,
+  .finance-account-grid,
+  .finance-form-grid,
+  .finance-filter-form,
+  .finance-report-card dl,
+  .finance-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finance-section {
+    padding: spacing.$spacing-05;
+  }
+
+  .finance-report-card dl > div,
+  .finance-details-grid > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .finance-report-card dd,
+  .finance-details-grid dd {
+    text-align: left;
+  }
+
+  .finance-quick-actions,
+  .finance-quick-actions > .cds--btn,
+  .finance-form-actions,
+  .finance-form-actions > .cds--btn {
+    width: 100%;
+  }
+
+  .finance-quick-actions,
+  .finance-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .booking-session-list {
     gap: spacing.$spacing-05;
   }
@@ -674,10 +1203,29 @@
     flex-direction: column;
   }
 
+  .search-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-toolbar > .cds--search,
+  .search-toolbar > .cds--select {
+    min-width: 0;
+    width: 100%;
+  }
+
   .draft-recovery__actions > .cds--btn,
   .booking-form__actions > .cds--btn,
   .form-section > .cds--btn {
     width: 100%;
     max-width: none;
   }
+}
+
+.app-error-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+  margin: 10vh auto;
+  padding: 1.5rem;
 }

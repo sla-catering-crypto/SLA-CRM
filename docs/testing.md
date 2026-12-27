@@ -38,4 +38,46 @@ The default E2E run executes public/anonymous checks across Chromium and Firefox
 
 `pnpm test:integration` recognizes the hosted RLS cases and skips all five unless `RUN_HOSTED_RLS_TESTS=1` and the hosted public URL/key are provided in the environment. After approved migration installation, run them against synthetic data only. Execute `supabase/tests/phase2-policy-checks.sql` in SQL Editor for grant, RLS, private bucket and single-owner assertions. These hosted checks have not run. Authenticated owner/non-owner flows, password recovery mail, audit/idempotency, backup failure alert and isolated restore also require hosted access before Phase 2 can complete.
 
-The pinned Vitest was updated to 4.1.12 after an audit identified a critical advisory in 4.0.16. The subsequent high-severity dependency audit reported no known vulnerabilities. Local checks after the change: 7 unit tests passed, 5 hosted integration tests skipped, typecheck/lint passed, 6 public E2E tests passed, and production build passed.
+The pinned Vitest was updated to 4.1.12 after an audit identified a critical advisory in 4.0.16. The subsequent high-severity dependency audit reported no known vulnerabilities. Hosted RLS cases remain gated and must be run only after migration review and with synthetic identities.
+
+## Phase 3 coverage and limits
+
+- Unit tests cover single-meal and two-day wedding arithmetic, proportional deterministic paise allocation, completed-session earned revenue, partial completion, excess collections, invalid plate counts, payment/refund/reversal arithmetic, customer mobile normalization and the approved fixture structure.
+- Integration tests assert anonymous denial for Phase 2/3 tables and RPCs only when `RUN_HOSTED_RLS_TESTS=1` plus the public Supabase URL/key are explicitly present in the process environment. They use no Auth credentials and perform no successful writes. Without those conditions, hosted tests skip without constructing a client.
+- The Phase 3 SQL policy script checks RLS flags, anonymous grants, direct financial write denial, owner RPC grants and the posting gate. It still needs execution in hosted SQL Editor after migration 011 is reviewed and installed.
+- Public E2E covers anonymous redirects and login/recovery responsive behavior. No authenticated owner customer/booking flow has been run. A safe, ignored owner storage-state fixture is required after hosted MFA and migration verification.
+- Hosted constraints, rollback/idempotency, simultaneous edits, lifecycle/payment/refund workflows, RLS owner/non-owner isolation, accessibility assistive technology and required Phase 3 screenshots remain unverified or blocked. Do not infer passes from local UI/unit results.
+
+## Phase 3.13 local verification
+
+- TypeScript (`tsc --noEmit`) and ESLint passed after the Phase 3.13 changes. The Next.js production build passed on Next.js 16.5.3; Carbon printed only its two informational v12 feature-flag notices.
+- Vitest passed 27 local tests; 21 hosted cases skipped. `vitest run tests/integration --passWithNoTests` passed with all 21 hosted RLS cases skipped because no authorized hosted test configuration was available.
+- Playwright passed all 6 public Chromium/Firefox cases. Its web server now invokes the installed Next.js binary directly, so running the suite does not depend on a globally installed pnpm executable.
+- Unit cases cover selected payment method with zero amount, method-specific UPI/bank validation, account number leading zeroes, IFSC normalization, opening-date validation, VPA normalization and the 18,000 Bank reconciliation fixture with no additional UPI balance.
+- Authenticated account CRUD, policy status, payment posting, duplicate/concurrent submissions, storage policies, transaction rollback, mobile/theme screenshots and live booking confirmation were not run. They require reviewed hosted migrations plus an MFA-complete owner session and synthetic records. No screenshot artifacts are claimed.
+- The payment-artifact cleanup Edge Function uses the Deno runtime and was not type-checked or deployed because Deno is not installed in this workspace. It is excluded from the Next.js TypeScript project.
+
+| Scenario | Local evidence | Hosted status |
+|---|---|---|
+| Zero advance with no accounts; payment method can be selected at zero | Zod and component source review | Not run |
+| Cash, UPI and Bank Transfer advances and full/partial payment | Schema/action/RPC implementation review | Not run |
+| Create an account during booking and preserve entered form state | Client state and refresh path review | Not run |
+| Account activation/defaults and linked-bank restrictions | RPC/schema review | Not run |
+| Multiple UPI IDs for one bank; no UPI balance | SQL relation and exact-decimal fixture | Not run |
+| Duplicate reference and idempotent retry | Advisory lock and mutation request RPC review | Not run |
+| Invalid account, missing policy and unauthorized access | Server/database guards and public route E2E only | Not run against hosted Auth/RLS |
+| Screenshot upload failure and staged cleanup | Route and cleanup code review | Not run; Edge Function unscheduled |
+| Draft save without posting | Source/RPC review | Not run |
+| Method switching and policy reload | Component/source review | Not run in owner browser |
+
+## Phase 5 testing status
+
+Unit fixtures in `tests/unit/finance.test.ts` and `tests/unit/finance-schema.test.ts` use synthetic INR data for cash closing, supplier credit, owner movements, wage settlements/reversals, transfers, cross-month matching, shared allocation, detailed items, large currency values, zero-payment validation and UPI/bank metadata. The final completed local unit run passed 56 tests; 21 hosted cases were skipped. TypeScript and ESLint passed. Playwright passed all 6 public Chromium/Firefox cases, including anonymous route redirects and responsive sign-in/recovery checks in both themes. This E2E suite does not authenticate and does not verify Finance owner workflows. The production build passed.
+
+No hosted Phase 5 SQL/RLS tests or authenticated Finance screenshots have run. Owner acceptance must cover the exact cases in `docs/phase-5-acceptance.md` and use synthetic records only. In particular, prove zero/partial/full supplier settlement, overpayment rejection, idempotent retry, concurrent settlement, paired transfer, historical reconciliation, direct/shared service-date cost, bill access denial and persisted refresh behavior. Do not enable the Phase 5 gate or claim completion from local unit coverage alone.
+
+## Phase 4 verification status
+
+Local checks were run with the installed `npm.cmd` scripts because `pnpm` is not available on the current shell PATH. The full unit suite passed 41 tests. Coverage includes worker assignment validation and duplicate warnings, exact Outside Vanta plate pricing, a worker-day linked to multiple sessions, separate dates for one worker, partial settlement and pending balance, linked reversal, overpayment visibility, bank balance reduction, customer collection separation, and provisional contribution arithmetic. These checks use synthetic values.
+
+Hosted RLS, RPC grants, migration object parity, concurrent salary submissions, duplicate transaction references, wage incurrence, payment/reversal persistence, cancellation preservation, and Cash/UPI/Bank reconciliation have not been verified against Supabase Cloud. Browser checks cannot establish owner/AAL2 hosted behavior without an authenticated owner test session. Do not enable the Phase 4 posting gate until Phase 3.14 acceptance has passed.

@@ -25,7 +25,7 @@ export function NetworkStatus() {
         lowContrast
         hideCloseButton
         title="You are offline"
-        subtitle="Local form changes may be saved on this demo device. No payment or financial writes are queued."
+        subtitle="Some local form fields may be recoverable on this device. No payment or financial writes are queued."
       />
     </div>
   );

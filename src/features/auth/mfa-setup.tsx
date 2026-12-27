@@ -16,25 +16,39 @@ export function MfaSetup({ hasVerifiedFactor }: { hasVerifiedFactor: boolean }) 
   const [error, setError] = useState("");
 
   async function enroll() {
-    setBusy(true); setError("");
-    const supabase = createSupabaseBrowserClient();
-    const result = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SLA CRM owner" });
-    if (result.error || !result.data.totp) setError("Authenticator setup failed. Try again.");
-    else { setFactorId(result.data.id); setQrCode(result.data.totp.qr_code); setSecret(result.data.totp.secret); }
-    setBusy(false);
+    setBusy(true);
+    setError("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const result = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SLA CRM owner" });
+      if (result.error || !result.data.totp) setError("Authenticator setup failed. Try again.");
+      else { setFactorId(result.data.id); setQrCode(result.data.totp.qr_code); setSecret(result.data.totp.secret); }
+    } catch {
+      setError("Authenticator setup could not reach the service. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function verify() {
-    setBusy(true); setError("");
-    const supabase = createSupabaseBrowserClient();
-    const selected = factorId || (await supabase.auth.mfa.listFactors()).data?.totp.find((factor) => factor.status === "verified")?.id;
-    if (!selected || !/^\d{6}$/.test(code)) { setError("Enter a six-digit authenticator code."); setBusy(false); return; }
-    const challenge = await supabase.auth.mfa.challenge({ factorId: selected });
-    if (challenge.error) { setError("Code challenge failed. Try again."); setBusy(false); return; }
-    const result = await supabase.auth.mfa.verify({ factorId: selected, challengeId: challenge.data.id, code });
-    if (result.error) setError("The code was not accepted. Try a current code.");
-    else { router.replace("/"); router.refresh(); }
-    setBusy(false);
+    setBusy(true);
+    setError("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const factors = factorId ? null : await supabase.auth.mfa.listFactors();
+      if (factors?.error) throw new Error("factor lookup failed");
+      const selected = factorId || factors?.data?.totp.find((factor) => factor.status === "verified")?.id;
+      if (!selected || !/^\d{6}$/.test(code)) { setError("Enter a six-digit authenticator code."); return; }
+      const challenge = await supabase.auth.mfa.challenge({ factorId: selected });
+      if (challenge.error) { setError("Code challenge failed. Try again."); return; }
+      const result = await supabase.auth.mfa.verify({ factorId: selected, challengeId: challenge.data.id, code });
+      if (result.error) setError("The code was not accepted. Try a current code.");
+      else { router.replace("/"); router.refresh(); }
+    } catch {
+      setError("Authenticator verification could not reach the service. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <div className="auth-form">

@@ -1,5 +1,5 @@
-import { FoundationPage } from "@/features/workspace/foundation-page";
+import { FinanceDashboard } from "@/features/finance/dashboard";
 
-export default function FinancePage() {
-  return <FoundationPage title="Finance" phase="Phase 5" description="Review expenses, settlements and period summaries after financial features are implemented." />;
+export default async function FinancePage({ searchParams }: { searchParams: Promise<{ month?: string; year?: string }> }) {
+  return <FinanceDashboard searchParams={searchParams} />;
 }

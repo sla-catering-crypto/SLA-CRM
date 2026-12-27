@@ -1,10 +1,10 @@
 -- Run in Supabase SQL Editor only after creating and verifying the owner's Auth user
--- in Dashboard. Replace the UUID placeholder with the verified owner's Auth UUID.
+-- in Dashboard. Confirm the UUID and email below before running.
 -- Never paste a password into SQL. Run once after Phase 2 migrations.
 begin;
 do $$
 declare
-  owner_uuid uuid := '00000000-0000-0000-0000-000000000000'; -- REPLACE
+  owner_uuid uuid := 'a99233a6-e497-415c-a535-160622b84e28'; -- verified Dashboard Auth UUID
   owner_email text := 'srilakshmiammavaricatering@gmail.com'; -- authorized owner address
   matched boolean;
 begin

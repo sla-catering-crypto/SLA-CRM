@@ -74,6 +74,12 @@
 
 Phase 1 builds the responsive Carbon shell, Gray 10/Gray 100 themes, navigation, and safe local draft recovery. Wait for owner review and instruction before starting it.
 
+## Revalidation on 26-12-2026
+
+The checkout now includes later phases, so this revalidation checks the Phase 0 foundation without changing phase scope. A fresh frozen install passed using pnpm 10.31.0 and Node 24.24.0. Lint, TypeScript, all 7 unit tests, the production build, and `pnpm audit --prod` passed. The test run also reported 5 hosted integration cases skipped because hosted migrations are not installed.
+
+The default Playwright run passed 2 Chromium tests, failed the anonymous `/mfa` redirect assertion because Supabase environment variables were absent, and could not launch Firefox because its Playwright binary is not installed. Re-running Chromium with local loopback URL and placeholder key values (no hosted credentials) passed all 3 current public-route tests. The historical Phase 0 smoke test file is no longer present; these are the current Phase 2 public tests. No source or dependency files changed during revalidation.
+
 ## Overall Progress
 
-Phase 0: **COMPLETED (100%)**. Phases 1–10: **NOT_STARTED**. No production deployment or production-data change occurred.
+Phase 0: **COMPLETED (100%)**. Subsequent phase status is tracked in `docs/progress.md`. No production deployment or production-data change occurred.
