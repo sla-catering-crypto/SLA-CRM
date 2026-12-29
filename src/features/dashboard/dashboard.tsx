@@ -1,13 +1,17 @@
-import { InlineNotification } from "@carbon/react";
-import Decimal from "decimal.js";
-import { PageContainer, PageHeader, SummaryTile } from "@/components/page-layout";
-import { NewRecordButton } from "@/components/new-record-button";
-import { ResponsiveDataTable } from "@/components/responsive-data-table";
-import { requireOwner } from "@/lib/auth/owner";
-import { formatDate, formatINR, formatTime } from "@/lib/format/india";
-import { calculateCustomerBalance, calculateNetCollections } from "@/lib/money/booking";
-import { calculateWageBalances, summarizeWages } from "@/lib/money/staff-wages";
 import Link from "next/link";
+import Decimal from "decimal.js";
+import { InlineNotification, ProgressBar, Tag } from "@carbon/react";
+import { PageContainer, PageHeader, SummaryTile } from "@/components/page-layout";
+import { ResponsiveDataTable, type ResponsiveTableRow } from "@/components/responsive-data-table";
+import { requireActiveProfile, requireOwner, requirePermission } from "@/lib/auth/owner";
+import { AdminRoleDashboard, StaffRoleDashboard } from "@/features/dashboard/role-dashboard";
+import { PerformanceChart } from "@/features/dashboard/performance-chart";
+import { formatDate, formatINR, formatTime } from "@/lib/format/india";
+import { calculateBudget, formatPercent } from "@/features/budgets/calculations";
+import { loadDashboardFinanceSummary } from "@/features/dashboard/read-model";
+import { DashboardPeriodFilter } from "./period-filter";
+import { dashboardActivityErrors } from "./activity-errors";
+import { loadDashboardCompletionCount } from "./activity-queries";
 
 function istDateKey(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
@@ -15,167 +19,163 @@ function istDateKey(date: Date) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-function istBoundary(date: string) {
-  return `${date}T00:00:00+05:30`;
-}
+function istBoundary(date: string) { return `${date}T00:00:00+05:30`; }
 
-async function readAllRows<T>(loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 500) {
-    const { data, error } = await loadPage(from, from + 499);
-    if (error) return { data: null, error };
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < 500) return { data: rows, error: null };
-  }
-}
-
-export async function Dashboard() {
-  const { supabase } = await requireOwner();
-  const now = new Date();
+function periodValues(now: Date, query: { month?: string; year?: string }) {
   const today = istDateKey(now);
-  const monthStart = `${today.slice(0, 7)}-01`;
-  const tomorrowDate = new Date(`${today}T00:00:00+05:30`);
+  const currentMonth = Number(today.slice(5, 7));
+  const currentYear = Number(today.slice(0, 4));
+  const parsedMonth = Number(query.month);
+  const parsedYear = Number(query.year);
+  const month = Number.isInteger(parsedMonth) && parsedMonth >= 1 && parsedMonth <= 12 ? parsedMonth : currentMonth;
+  const year = Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100 ? parsedYear : currentYear;
+  const start = `${year}-${String(month).padStart(2, "0")}-01`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const end = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+  const label = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${start}T12:00:00+05:30`));
+  return { today, currentMonth, currentYear, month, year, start, end, label };
+}
+
+function relation<T>(value: T | T[] | null | undefined): T | null { return Array.isArray(value) ? value[0] ?? null : value ?? null; }
+
+export async function Dashboard({ searchParams }: { searchParams?: Promise<{ month?: string; year?: string }> }) {
+  const identity = await requireActiveProfile();
+  if (identity.profile.role_code === "admin") return <AdminRoleDashboard />;
+  if (identity.profile.role_code === "staff") return <StaffRoleDashboard />;
+  const accountantView = identity.profile.role_code === "accountant";
+  if (accountantView) await requirePermission("dashboard.financial_summary");
+  else await requireOwner();
+
+  const query = searchParams ? await searchParams : {};
+  const period = periodValues(new Date(), query);
+  const now = new Date();
+  const tomorrowDate = new Date(`${period.today}T00:00:00+05:30`);
   tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
   const tomorrow = istDateKey(tomorrowDate);
-  const weekEndDate = new Date(`${today}T00:00:00+05:30`);
-  weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 7);
-  const weekEnd = istDateKey(weekEndDate);
-  const [{ count: customers, error: customerError }, { count: monthlyBookings, error: bookingError }, { data: todaySessions, error: todayError }, { data: upcomingSessions, error: upcomingError }, { count: pendingCompletion, error: pendingError }] = await Promise.all([
-    supabase.from("customers").select("id", { count: "exact", head: true }).is("archived_at", null),
-    supabase.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", istBoundary(monthStart)),
-    supabase.from("booking_sessions").select("id, session_name, meal_type, starts_at, ends_at, bookings!inner(booking_code, booking_status, default_venue, customers(full_name))").gte("starts_at", istBoundary(today)).lt("starts_at", istBoundary(tomorrow)).eq("session_status", "scheduled").eq("bookings.booking_status", "confirmed").order("starts_at").limit(20),
-    supabase.from("booking_sessions").select("id, session_name, meal_type, starts_at, ends_at, bookings!inner(booking_code, booking_status, default_venue, customers(full_name))").gte("starts_at", istBoundary(tomorrow)).lt("starts_at", istBoundary(weekEnd)).eq("session_status", "scheduled").eq("bookings.booking_status", "confirmed").order("starts_at").limit(30),
-    supabase.from("booking_sessions").select("id, bookings!inner(id)", { count: "exact", head: true }).lt("ends_at", now.toISOString()).eq("session_status", "scheduled").eq("bookings.booking_status", "confirmed"),
+  const nextWeekDate = new Date(`${period.today}T00:00:00+05:30`);
+  nextWeekDate.setUTCDate(nextWeekDate.getUTCDate() + 7);
+  const nextWeek = istDateKey(nextWeekDate);
+  const { supabase } = identity;
+  const [todayResult, upcomingResult, completionResult, bookingResult, snapshot, budgetResult] = await Promise.all([
+    supabase.from("booking_sessions").select("id,session_name,meal_type,starts_at,ends_at,bookings!inner(id,booking_code,booking_status,booking_type,default_venue,customers(full_name))")
+      .gte("starts_at", istBoundary(period.today)).lt("starts_at", istBoundary(tomorrow)).eq("session_status", "scheduled").eq("bookings.booking_status", "confirmed").order("starts_at").limit(6),
+    supabase.from("booking_sessions").select("id,session_name,meal_type,starts_at,bookings!inner(id,booking_code,booking_status,booking_type,customers(full_name))")
+      .gte("starts_at", istBoundary(tomorrow)).lt("starts_at", istBoundary(nextWeek)).eq("session_status", "scheduled").eq("bookings.booking_status", "confirmed").order("starts_at").limit(18),
+    loadDashboardCompletionCount(supabase, now),
+    supabase.from("bookings").select("id,booking_code,function_type,booking_type,booking_status,created_at,customers(full_name)").order("created_at", { ascending: false }).limit(5),
+    loadDashboardFinanceSummary(supabase, period.start, period.end, accountantView),
+    accountantView ? Promise.resolve({ data: null, error: null }) : supabase.rpc("get_monthly_budget_summary", { p_year: period.year, p_month: period.month }),
   ]);
-  const [financialBookingResult, movementResult, adjustmentResult] = await Promise.all([
-    readAllRows((from, to) => supabase.from("bookings").select("id, booking_status, pricing_snapshot")
-      .in("booking_status", ["confirmed", "in_progress", "completed", "cancelled"]).order("id").range(from, to)),
-    readAllRows((from, to) => supabase.from("money_movements").select("id, booking_id, movement_type, amount, original_transaction_id")
-      .order("id").range(from, to)),
-    readAllRows((from, to) => supabase.from("booking_adjustments").select("id, booking_id, adjustment_type, amount, created_at")
-      .eq("adjustment_type", "cancellation").order("created_at", { ascending: false }).order("id", { ascending: false }).range(from, to)),
-  ]);
-  const [outsideSessionsResult, staffResult, staffExpenseResult, staffMovementResult] = await Promise.all([
-    readAllRows((from, to) => supabase.from("booking_sessions").select("booking_id, bookings!inner(booking_type, booking_status)")
-      .gte("starts_at", istBoundary(today)).in("bookings.booking_type", ["outside_vanta"])
-      .in("bookings.booking_status", ["confirmed", "in_progress"]).eq("session_status", "scheduled")
-      .order("id").range(from, to)),
-    readAllRows((from, to) => supabase.from("booking_staff").select("id, booking_id, worker_name, work_date, agreed_salary, assignment_status")
-      .neq("assignment_status", "cancelled").order("id").range(from, to)),
-    readAllRows((from, to) => supabase.from("expenses").select("id, source_id, amount, status")
-      .eq("source_type", "booking_staff").eq("status", "incurred").order("id").range(from, to)),
-    readAllRows((from, to) => supabase.from("money_movements").select("id, expense_id, movement_type, amount, original_transaction_id")
-      .in("movement_type", ["staff_salary_payment", "reversal"]).not("expense_id", "is", null).order("id").range(from, to)),
-  ]);
-  const financialBookings = financialBookingResult.data ?? [];
-  const movements = movementResult.data ?? [];
-  const adjustments = adjustmentResult.data ?? [];
-  const staffRows = staffResult.data ?? [];
-  const staffExpenses = staffExpenseResult.data ?? [];
-  const staffMovements = staffMovementResult.data ?? [];
-  const staffExpenseById = new Map(staffExpenses.map((expense) => [expense.id, expense]));
-  const staffAssignmentWithExpense = new Set(staffExpenses.map((expense) => String(expense.source_id)));
-  const wageBalances = calculateWageBalances(staffRows.map((assignment) => ({
-    id: assignment.id, agreedSalary: assignment.agreed_salary,
-    incurred: assignment.assignment_status === "work_confirmed" && staffAssignmentWithExpense.has(String(assignment.id)),
-  })), staffMovements.flatMap((movement) => {
-    const expense = movement.expense_id ? staffExpenseById.get(movement.expense_id) : undefined;
-    return expense ? [{ id: movement.id, assignmentId: expense.source_id, movementType: movement.movement_type, amount: movement.amount, originalTransactionId: movement.original_transaction_id }] : [];
-  }));
-  const wageTotals = summarizeWages(wageBalances);
-  const wageByAssignment = new Map(wageBalances.map((wage) => [wage.assignmentId, wage]));
-  const todayStaff = staffRows.filter((assignment) => assignment.work_date === today);
-  const todayStaffPending = todayStaff.reduce((sum, assignment) => {
-    const wage = wageByAssignment.get(assignment.id);
-    return wage && assignment.assignment_status === "work_confirmed" ? sum.plus(wage.pending) : sum;
-  }, new Decimal(0)).toFixed(2);
-  const upcomingOutsideIds = new Set((outsideSessionsResult.data ?? []).map((session) => session.booking_id));
-  const phase4Unavailable = Boolean(staffResult.error || staffExpenseResult.error || staffMovementResult.error || outsideSessionsResult.error);
-  let financialUnavailable = Boolean(financialBookingResult.error || movementResult.error || adjustmentResult.error);
-  let financialSummary = { collections: "0.00", outstanding: "0.00", credit: "0.00" };
-  if (!financialUnavailable) {
-    try {
-      const retainedByBooking = new Map<string, string>();
-      for (const adjustment of adjustments) {
-        if (!retainedByBooking.has(adjustment.booking_id)) retainedByBooking.set(adjustment.booking_id, adjustment.amount);
-      }
-      let collections = new Decimal(0);
-      let outstanding = new Decimal(0);
-      let credit = new Decimal(0);
-      const movementsByBooking = new Map<string, typeof movements>();
-      for (const movement of movements) {
-        if (!movement.booking_id) continue;
-        const key = String(movement.booking_id);
-        const current = movementsByBooking.get(key) ?? [];
-        current.push(movement);
-        movementsByBooking.set(key, current);
-      }
-      for (const booking of financialBookings) {
-        const snapshotTotal = booking.pricing_snapshot && typeof booking.pricing_snapshot === "object"
-          ? (booking.pricing_snapshot as Record<string, unknown>).grand_total_pre_tax
-          : undefined;
-        const totalInput = booking.booking_status === "cancelled"
-          ? retainedByBooking.get(booking.id)
-          : typeof snapshotTotal === "string" || typeof snapshotTotal === "number" ? String(snapshotTotal) : undefined;
-        if (totalInput === undefined) throw new TypeError("A confirmed booking is missing its financial snapshot.");
-        const bookingMovements = (movementsByBooking.get(String(booking.id)) ?? [])
-          .map((movement) => ({
-            id: movement.id,
-            movementType: movement.movement_type as "customer_advance" | "customer_payment" | "refund" | "reversal",
-            amount: movement.amount,
-            originalTransactionId: movement.original_transaction_id,
-          }));
-        const net = calculateNetCollections(bookingMovements);
-        const balance = calculateCustomerBalance(totalInput, net);
-        collections = collections.plus(net);
-        outstanding = outstanding.plus(balance.outstanding);
-        credit = credit.plus(balance.credit);
-      }
-      financialSummary = { collections: collections.toFixed(2), outstanding: outstanding.toFixed(2), credit: credit.toFixed(2) };
-    } catch {
-      financialUnavailable = true;
-    }
+
+  if (budgetResult.error) {
+    const code = budgetResult.error.code || "unknown";
+    console.error(`[dashboard] Monthly budget summary RPC failed (${code}): ${budgetResult.error.message}`);
   }
-  const coreUnavailable = Boolean(customerError || bookingError || todayError || upcomingError || pendingError);
-  const summary = [
-    { label: "Active customers", value: coreUnavailable ? "Unavailable" : String(customers ?? 0), detail: "Customer records" },
-    { label: "Bookings created this month", value: coreUnavailable ? "Unavailable" : String(monthlyBookings ?? 0), detail: "Created in the current IST month" },
-    { label: "Today's meal sessions", value: coreUnavailable ? "Unavailable" : String(todaySessions?.length ?? 0), detail: "Confirmed and scheduled" },
-    { label: "Upcoming sessions", value: coreUnavailable ? "Unavailable" : String(upcomingSessions?.length ?? 0), detail: "Next seven days" },
-  ];
-  const sessionRows = (todaySessions ?? []).map((session) => {
-    const booking = Array.isArray(session.bookings) ? session.bookings[0] : session.bookings;
-    const relatedCustomer = booking?.customers;
-    const customer = Array.isArray(relatedCustomer) ? relatedCustomer[0] : relatedCustomer;
-    return { id: session.id, cells: [booking?.booking_code ?? "Unavailable", customer?.full_name ?? "Customer unavailable", `${session.session_name} · ${session.meal_type.replaceAll("_", " ")}`, formatTime(session.starts_at), booking?.default_venue ?? ""] };
+
+  const todayRows: ResponsiveTableRow[] = (todayResult.data ?? []).map((session) => {
+    const booking = relation(session.bookings);
+    const customer = relation(booking?.customers);
+    const href = booking ? `${booking.booking_type === "outside_vanta" ? "/outside-vanta" : "/bookings"}/${booking.id}` : "/bookings";
+    return { id: session.id, cells: [<Link key={`${session.id}-booking`} href={href}>{booking?.booking_code ?? "Unavailable"}</Link>, customer?.full_name ?? "Customer unavailable", session.session_name || session.meal_type.replaceAll("_", " "), formatTime(session.starts_at), booking?.default_venue ?? ""] };
   });
-  const upcomingRows = (upcomingSessions ?? []).map((session) => {
-    const booking = Array.isArray(session.bookings) ? session.bookings[0] : session.bookings;
-    const relatedCustomer = booking?.customers;
-    const customer = Array.isArray(relatedCustomer) ? relatedCustomer[0] : relatedCustomer;
-    return { id: session.id, cells: [booking?.booking_code ?? "Unavailable", customer?.full_name ?? "Customer unavailable", session.session_name, formatDate(session.starts_at), formatTime(session.starts_at)] };
+  const upcomingByBooking = new Map<string, ResponsiveTableRow>();
+  for (const session of upcomingResult.data ?? []) {
+    const booking = relation(session.bookings);
+    if (!booking || upcomingByBooking.has(booking.id)) continue;
+    const customer = relation(booking?.customers);
+    const href = `${booking.booking_type === "outside_vanta" ? "/outside-vanta" : "/bookings"}/${booking.id}`;
+    upcomingByBooking.set(booking.id, { id: booking.id, cells: [<Link key={`${booking.id}-upcoming`} href={href}>{booking.booking_code}</Link>, customer?.full_name ?? "Customer unavailable", session.session_name || session.meal_type.replaceAll("_", " "), formatDate(session.starts_at), formatTime(session.starts_at)] });
+    if (upcomingByBooking.size === 6) break;
+  }
+  const upcomingRows = [...upcomingByBooking.values()];
+  const bookings = (bookingResult.data ?? []).map((booking) => {
+    const customer = relation(booking.customers);
+    return {
+      id: booking.id,
+      searchText: `${booking.booking_code} ${customer?.full_name ?? ""} ${booking.function_type}`,
+      cells: [<Link key={`${booking.id}-link`} href={`${booking.booking_type === "outside_vanta" ? "/outside-vanta" : "/bookings"}/${booking.id}`}>{booking.booking_code}</Link>, customer?.full_name ?? "Customer unavailable", booking.function_type, formatDate(booking.created_at), <Tag key={`${booking.id}-status`} type={booking.booking_status === "confirmed" ? "green" : booking.booking_status === "draft" ? "warm-gray" : "blue"}>{booking.booking_status.replaceAll("_", " ")}</Tag>],
+    };
   });
-  return <PageContainer className="dashboard-page">
-    <div className="dashboard-page__column">
-      <PageHeader title="Dashboard" current="Dashboard" description="Confirmed catering work and customer activity." actions={<><NewRecordButton href="/customers" label="New customer" kind="tertiary" showIcon={false} /><NewRecordButton href="/bookings/new" label="New booking" /></>} />
-      {coreUnavailable ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Some operational data is unavailable" subtitle="The Phase 3 migration or owner RLS verification may be incomplete. No synthetic counts are shown." /> : null}
-      <section className="summary-grid" aria-label="Current business activity">
-        {summary.map((item) => <SummaryTile key={item.label} label={item.label} detail={item.detail}><span>{item.value}</span></SummaryTile>)}
+  const movements: ResponsiveTableRow[] = snapshot.movements.slice(0, 5).map((movement) => ({
+    id: String(movement.id),
+    searchText: `${movement.transaction_code ?? ""} ${movement.movement_type ?? ""} ${movement.counterparty_name ?? ""}`,
+    cells: [<Link key={`transaction-${movement.id}`} href={`/finance/transactions/${movement.id}`}>{String(movement.transaction_code ?? "Transaction")}</Link>, formatDate(String(movement.transaction_date)), String(movement.movement_type ?? "").replaceAll("_", " "), formatINR(String(movement.amount ?? "0.00"))],
+  }));
+  const budget = budgetResult.data as { configured: boolean; budget_total: string | null; incurred_total: string; paid_total: string; pending_total: string; remaining: string | null; categories: Array<{ category_id: string | null; label: string; allocated: string; incurred: string }> } | null;
+  const budgetCalc = budget?.configured ? calculateBudget({ configured: true, total: budget.budget_total, incurred: budget.incurred_total, paid: budget.paid_total }) : null;
+  const budgetWarnings = budget?.categories.filter((category) => {
+    const result = calculateBudget({ configured: true, total: category.allocated, incurred: category.incurred, paid: "0" });
+    return ["approaching-limit", "critical", "exhausted", "overspent"].includes(result.status);
+  }) ?? [];
+  const activityErrors = dashboardActivityErrors([
+    { label: "Today's sessions", request: "booking_sessions.today", error: todayResult.error },
+    { label: "Upcoming sessions", request: "booking_sessions.upcoming", error: upcomingResult.error },
+    { label: "Completion reviews", request: "booking_sessions.overdue_count", error: completionResult.error },
+    { label: "Recent bookings", request: "bookings.recent", error: bookingResult.error },
+  ]);
+  for (const issue of activityErrors) console.error("[dashboard.activity]", { request: issue.request, code: issue.code });
+  const actions: Array<{ label: string; detail: string; href: string }> = [];
+  if (!completionResult.error && (completionResult.count ?? 0) > 0) actions.push({ label: `${completionResult.count} sessions need review`, detail: "Past scheduled sessions", href: "/calendar" });
+  if (snapshot.available && new Decimal(snapshot.customerOutstanding).gt(0)) actions.push({ label: "Customer payments due", detail: formatINR(snapshot.customerOutstanding), href: "/finance/outstanding?tab=customer" });
+  if (snapshot.available && new Decimal(snapshot.staffOutstanding).gt(0)) actions.push({ label: "Staff wages pending", detail: formatINR(snapshot.staffOutstanding), href: "/outside-vanta/staff-payments" });
+  if (snapshot.available && new Decimal(snapshot.supplierOutstanding).gt(0)) actions.push({ label: "Supplier bills due", detail: formatINR(snapshot.supplierOutstanding), href: "/finance/outstanding?tab=supplier" });
+  for (const category of budgetWarnings.slice(0, 3)) actions.push({ label: `Budget warning: ${category.label}`, detail: `${formatINR(category.incurred)} incurred`, href: "/budgets" });
+
+  return <PageContainer className="dashboard-page"><div className="dashboard-page__column">
+    <PageHeader title={accountantView ? "Accounting dashboard" : "Dashboard"} current="Dashboard" />
+    <DashboardPeriodFilter label={period.label} month={period.month} year={period.year} currentYear={period.currentYear} />
+    {activityErrors.length ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Some activity is unavailable" subtitle={`Could not load: ${activityErrors.map((issue) => `${issue.label} (${issue.code})`).join(", ")}. Other available sections remain visible. Retry or share these references with the administrator.`} /> : null}
+
+    <section className="summary-grid dashboard-financial-metrics" aria-label={`${period.label} financial summary`}>
+      <SummaryTile label="Earned revenue" definition="Value of completed meal sessions in the selected month. Booking-level charges and discounts remain excluded until their allocation is approved.">
+        {snapshot.available ? <>{formatINR(snapshot.earnedRevenue)} <Tag type="warm-gray">Provisional</Tag></> : "Unavailable"}
+      </SummaryTile>
+      <SummaryTile label="Operating expenses" definition="Expenses incurred during the selected month, including eligible staff wage costs.">
+        {snapshot.available ? formatINR(snapshot.incurredExpenses) : "Unavailable"}
+      </SummaryTile>
+      <SummaryTile label="Operating result" definition="Current provisional revenue less allocated direct costs and overhead. Unallocated costs are reported separately.">
+        {snapshot.available ? <>{formatINR(snapshot.operatingResult)} <Tag type="warm-gray">Provisional</Tag></> : "Unavailable"}
+      </SummaryTile>
+      <SummaryTile label="Customer outstanding" definition="Confirmed booking balances due as of the selected period end. Customer credit is not counted as revenue.">
+        {snapshot.available ? formatINR(snapshot.customerOutstanding) : "Unavailable"}
+      </SummaryTile>
+    </section>
+
+    <section className="dashboard-performance-grid" aria-label="Business performance and monthly budget">
+      <PerformanceChart period={period.label} available={snapshot.available} measures={[
+        { label: "Earned revenue", amount: snapshot.earnedRevenue },
+        { label: "Operating expenses", amount: snapshot.incurredExpenses },
+      ]} />
+      {!accountantView ? <section className="dashboard-panel dashboard-budget-panel" aria-labelledby="dashboard-budget-title">
+        <div className="dashboard-panel__heading"><h2 id="dashboard-budget-title">Monthly budget</h2><Link href="/budgets">View budget</Link></div>
+        {budgetResult.error || !budget ? <p className="dashboard-panel__empty">Budget data is unavailable.</p> : !budget.configured ? <p className="dashboard-panel__empty">No budget set for this month.</p> : <>
+          <p className="dashboard-budget-panel__total">{formatINR(budget.incurred_total)} <span>of {formatINR(budget.budget_total ?? "0.00")}</span></p>
+          <ProgressBar label="Budget used" value={budgetCalc?.utilizationPercent === null || budgetCalc?.utilizationPercent === undefined ? 0 : Math.min(100, Number(budgetCalc.utilizationPercent))} max={100} helperText={formatPercent(budgetCalc?.utilizationPercent ?? null)} status={budgetCalc?.status === "overspent" ? "error" : budgetCalc?.status === "exhausted" ? "finished" : "active"} />
+          {budget.remaining !== null ? <p className="dashboard-budget-panel__remaining">{budgetCalc?.status === "overspent" ? "Over budget" : "Remaining"}: {formatINR(budget.remaining)}</p> : null}
+        </>}
+      </section> : null}
+    </section>
+
+    <section className="dashboard-operational-grid" aria-label="Operations">
+      <section className="dashboard-panel" aria-labelledby="dashboard-today-title">
+        <div className="dashboard-panel__heading"><h2 id="dashboard-today-title">Today&apos;s events</h2><Link href="/calendar">Calendar</Link></div>
+        {todayRows.length ? <ResponsiveDataTable label="Today’s confirmed meal sessions" headers={["Booking", "Customer", "Session", "Time", "Venue"]} rows={todayRows} pageSize={5} priorityColumns={[0, 2]} /> : <p className="dashboard-panel__empty">{todayResult.error ? "Event data is unavailable." : "No events scheduled today."}</p>}
+        <div className="dashboard-panel__subheading"><h3>Upcoming bookings</h3><Link href="/bookings">View all</Link></div>
+        {upcomingRows.length ? <ResponsiveDataTable label="Upcoming confirmed bookings" headers={["Booking", "Customer", "Session", "Date", "Time"]} rows={upcomingRows} pageSize={5} priorityColumns={[0, 2]} /> : <p className="dashboard-panel__empty">{upcomingResult.error ? "Booking data is unavailable." : "No bookings in the next seven days."}</p>}
       </section>
-      <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Today&apos;s meal sessions</h2></div>{sessionRows.length ? <ResponsiveDataTable label="Today's confirmed meal sessions" headers={["Booking", "Customer", "Session", "Time (IST)", "Venue"]} rows={sessionRows} searchable pageSize={10} priorityColumns={[0, 2]} /> : <p>{coreUnavailable ? "Session data is unavailable." : "No confirmed meal sessions scheduled today."}</p>}</section>
-      <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Upcoming sessions</h2></div>{upcomingRows.length ? <ResponsiveDataTable label="Upcoming confirmed meal sessions" headers={["Booking", "Customer", "Session", "Date", "Time (IST)"]} rows={upcomingRows} searchable pageSize={10} priorityColumns={[0, 2]} /> : <p>{coreUnavailable ? "Upcoming session data is unavailable." : "No confirmed meal sessions in the next seven days."}</p>}</section>
-      <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Financial activity</h2></div>
-        {financialUnavailable ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Financial totals are unavailable" subtitle="Check the hosted Phase 3.12 migration and owner read policies. No sample totals are shown." /> : null}
-        <InlineNotification kind="info" lowContrast hideCloseButton title="Earned revenue allocation needs an owner decision" subtitle="Session completion is recorded. Revenue recognition stays unavailable until booking-level charges and discounts have an approved session allocation." />
-        <div className="summary-grid"><SummaryTile label="Customer collections" detail="Posted receipts less refunds and reversals"><span>{financialUnavailable ? "Unavailable" : formatINR(financialSummary.collections)}</span></SummaryTile><SummaryTile label="Earned revenue" detail="Waiting for approved session allocation"><span>Unavailable</span></SummaryTile><SummaryTile label="Customer outstanding" detail="Confirmed totals and approved cancellation retention"><span>{financialUnavailable ? "Unavailable" : formatINR(financialSummary.outstanding)}</span></SummaryTile><SummaryTile label="Customer credit" detail="Collections above outstanding booking charges"><span>{financialUnavailable ? "Unavailable" : formatINR(financialSummary.credit)}</span></SummaryTile></div>
-        <p>{coreUnavailable ? "Pending completion count unavailable." : `${pendingCompletion ?? 0} past scheduled sessions need review. Sessions are never auto-completed.`}</p>
+      {actions.length ? <section className="dashboard-panel dashboard-action-panel" aria-labelledby="dashboard-actions-title">
+        <div className="dashboard-panel__heading"><h2 id="dashboard-actions-title">Action required</h2><Tag type="red">{actions.length}</Tag></div>
+        <ul>{actions.map((action) => <li key={`${action.href}:${action.label}`}><Link href={action.href}><span>{action.label}</span><small>{action.detail}</small></Link></li>)}</ul>
+      </section> : null}
+    </section>
+
+    <section className="dashboard-recent-grid" aria-label="Recent records">
+      <section className="dashboard-panel"><div className="dashboard-panel__heading"><h2>Recent transactions</h2><Link href="/finance/transactions">View all</Link></div>
+        {snapshot.available && movements.length ? <ResponsiveDataTable label="Recent transactions" headers={["Transaction", "Date", "Type", "Amount"]} rows={movements} pageSize={5} monetaryColumns={[3]} priorityColumns={[0, 2]} /> : <p className="dashboard-panel__empty">{snapshot.available ? "No transactions in this month." : "Transaction data is unavailable."}</p>}
       </section>
-      <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Outside Vanta and staff</h2><div className="dashboard-quick-actions"><Link href="/outside-vanta/new" className="cds--btn cds--btn--primary">New Outside Vanta</Link><Link href="/outside-vanta/staff-payments" className="cds--btn cds--btn--tertiary">Manage staff</Link><Link href="/outside-vanta/staff-payments" className="cds--btn cds--btn--tertiary">Record salary payment</Link></div></div>
-        {phase4Unavailable ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Staff and Outside Vanta data is unavailable" subtitle="The Phase 4 migration or owner read policies are not verified. No sample totals are shown." /> : null}
-        <div className="summary-grid"><SummaryTile label="Upcoming Outside Vanta events" detail="Confirmed events from meal sessions">{phase4Unavailable ? "Unavailable" : String(upcomingOutsideIds.size)}</SummaryTile><SummaryTile label="Today's assigned workers" detail="Active daily assignments">{phase4Unavailable ? "Unavailable" : String(todayStaff.length)}</SummaryTile><SummaryTile label="Incurred staff wages" detail="Recorded wage expenses">{phase4Unavailable ? "Unavailable" : formatINR(wageTotals.incurred)}</SummaryTile><SummaryTile label="Pending salary payments" detail="Outstanding incurred wages">{phase4Unavailable ? "Unavailable" : formatINR(wageTotals.pending)}</SummaryTile><SummaryTile label="Today's outstanding staff payments" detail="Due for today's worker assignments">{phase4Unavailable ? "Unavailable" : formatINR(todayStaffPending)}</SummaryTile></div>
-        {!phase4Unavailable && todayStaff.length ? <ul>{todayStaff.map((staff) => <li key={staff.id}>{staff.worker_name} · {formatINR(staff.agreed_salary)} · {staff.assignment_status.replaceAll("_", " ")}</li>)}</ul> : null}
+      <section className="dashboard-panel"><div className="dashboard-panel__heading"><h2>Recent bookings</h2><Link href="/bookings">View all</Link></div>
+        {bookingResult.error ? <p className="dashboard-panel__empty">Booking data is unavailable.</p> : bookings.length ? <ResponsiveDataTable label="Recent bookings" headers={["Booking", "Customer", "Event", "Created", "Status"]} rows={bookings} pageSize={5} priorityColumns={[0, 1]} /> : <p className="dashboard-panel__empty">No bookings yet.</p>}
       </section>
-    </div>
-  </PageContainer>;
+    </section>
+  </div></PageContainer>;
 }

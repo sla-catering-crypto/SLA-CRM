@@ -1,0 +1,20 @@
+import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type { FinanceSnapshot } from "@/features/finance/read-model";
+import type { EventProfitability } from "./read-model";
+import { formatDate, formatINR } from "@/lib/format/india";
+
+Font.register({ family: "NotoSans", src: `${process.cwd()}/public/assets/fonts/NotoSansTelugu-Regular.ttf` });
+const styles = StyleSheet.create({ page: { paddingTop: 34, paddingBottom: 42, paddingHorizontal: 36, fontFamily: "NotoSans", fontSize: 9, color: "#271517" }, header: { borderBottomWidth: 2, borderBottomColor: "#81233a", paddingBottom: 10, marginBottom: 14 }, brand: { fontSize: 14, fontWeight: 700, color: "#81233a" }, title: { fontSize: 18, marginTop: 8, fontWeight: 700 }, muted: { color: "#595959", marginTop: 5 }, notice: { backgroundColor: "#fff2cc", padding: 8, marginBottom: 12 }, row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#b8b8b8", paddingVertical: 5 }, label: { width: "65%" }, value: { width: "35%", textAlign: "right" }, heading: { fontSize: 11, marginTop: 14, marginBottom: 6, fontWeight: 700 }, tableHead: { flexDirection: "row", backgroundColor: "#f2e6df", padding: 5, fontWeight: 700 }, tableRow: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#d0c9c5", paddingVertical: 5 }, col: { width: "18%" }, colWide: { width: "28%" }, colMoney: { width: "18%", textAlign: "right" }, footer: { position: "absolute", bottom: 16, left: 36, right: 36, color: "#595959", fontSize: 8, textAlign: "center" } });
+
+export function ReportPdf({ title, from, to, snapshot, events }: { title: string; from: string; to: string; snapshot: FinanceSnapshot; events: EventProfitability[] }) {
+  const totals: Array<[string, string]> = [["Opening funds", snapshot.openingFunds], ["Customer collections", snapshot.collections], ["Earned revenue", snapshot.earnedRevenue], ["Refunds", snapshot.refunds], ["Expenses incurred", snapshot.incurredExpenses], ["Expenses paid", snapshot.expensesPaid], ["Operating result", snapshot.operatingResult], ["Customer outstanding", snapshot.customerOutstanding], ["Supplier outstanding", snapshot.supplierOutstanding], ["Staff outstanding", snapshot.staffOutstanding], ["Owner contributions", snapshot.ownerContributions], ["Owner withdrawals", snapshot.ownerWithdrawals], ["Closing funds", snapshot.closingFunds]];
+  return <Document title={`${title} · SLA CRM`}>
+    <Page size="A4" style={styles.page} wrap>
+      <View style={styles.header}><Text style={styles.brand}>Sri Lakshmi Ammavari Catering Services</Text><Text style={styles.title}>{title}</Text><Text style={styles.muted}>Period: {formatDate(from)} to {formatDate(to)} · Asia/Kolkata · INR</Text></View>
+      <View style={styles.notice}><Text>Financial results are provisional. Booking level charges and discounts are not allocated to individual completed sessions.</Text></View>
+      <Text style={styles.heading}>Financial summary</Text>{totals.map(([label, value]) => <View key={label} style={styles.row} wrap={false}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{formatINR(value)}</Text></View>)}
+      {events.length ? <><Text style={styles.heading}>Event profitability · provisional</Text><View style={styles.tableHead} fixed><Text style={styles.col}>Booking</Text><Text style={styles.colWide}>Customer</Text><Text style={styles.col}>Date</Text><Text style={styles.colMoney}>Contribution</Text></View>{events.slice(0, 200).map((event) => <View key={event.bookingId} style={styles.tableRow} wrap={false}><Text style={styles.col}>{event.code}</Text><Text style={styles.colWide}>{event.customer}</Text><Text style={styles.col}>{formatDate(event.date)}</Text><Text style={styles.colMoney}>{formatINR(event.contribution.toFixed(2))}</Text></View>)}</> : null}
+      <Text style={styles.footer} fixed render={({ pageNumber, totalPages }) => `Internal owner report · Page ${pageNumber} of ${totalPages} · Generated from authorized records` } />
+    </Page>
+  </Document>;
+}

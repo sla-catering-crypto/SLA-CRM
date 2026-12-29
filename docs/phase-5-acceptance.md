@@ -1,49 +1,66 @@
 # Phase 5 Acceptance
 
-## Local implementation
+## Purpose
 
-Phase 5 source includes the existing-ledger expense extension, item and allocation models, supplier records, private bills, settlements, owner movements, paired transfers, reconciliation history, reporting pages and exact-decimal fixtures. Migration 015 leaves its private posting gate false and is additive to business records. Server Actions and Routes require owner/AAL2 authentication as appropriate; SQL RPCs independently check owner status, policy, account and the Phase 4/5 gates. No hosted database mutation was performed by this workspace session.
+The old process had a circular dependency: Phase 5 posting RPCs require the Phase 5 gate, while the old activation SQL required those posting checks before it would enable the gate. The old `owner_checks_complete` variable was fixed to `false`, so that script could never activate posting.
 
-## Hosted install order
+Migration `20261228002400` introduces an authenticated rollback acceptance runner, an RLS-protected acceptance record, and separate owner approval, production activation, and post-activation RPCs. Every action requires the active Super Admin at AAL2. The Phase 5 gate stays false while test writes run: the test runner updates it inside a nested exception subtransaction, exercises the actual functions, raises a deliberate rollback signal, and commits only the resulting test evidence and its audit event. Accounts, customers, bookings, staff, expenses, movements, mutation requests and their audit rows are rolled back.
 
-1. Read-only verify the existing Phase 2–4 markers and object state. The owner-provided latest Phase 5 summary reports marker 015 and the Phase 4 gate row true. Run `supabase/manual/verify_phase_3_14.sql` and `supabase/manual/verify_phase4.sql` to retain the complete prerequisite evidence.
-2. Migration 015 is now reported installed; do not rerun its installer stages. The marker is inserted in part 04 only.
-3. Stop on the first error. Do not rerun a committed stage. The first reported Phase 5 part 01 attempt stopped because the original SQL tried to recreate Phase 4's existing `private.feature_gates` table. The updated script now validates and reuses that table. A later part 02 attempt reported a PL/pgSQL parser error at the payment account type check; the updated script now uses separate `FOUND` and account-type checks. Rerun the read-only verifier first. Retry only the failed stage if its prerequisite stage is committed, its marker is absent, and the failed stage's objects are absent.
-4. Run `supabase/manual/verify_phase5.sql` read-only. Compare all marker, RPC, grant, RLS and bucket outputs against the expected values. Report discrepancies; do not update markers by hand.
-5. The latest summary reports the Phase 4 gate row true and the Phase 5 gate false. Review the full Phase 3.14, Phase 4 and Phase 5 evidence before any further gate change. Do not enable Phase 5 based on marker/RPC/bucket presence alone.
+The acceptance runner tests:
 
-## Local checks
+- Synthetic customer creation.
+- Regular booking with zero advance and booking with an advance, including persisted booking and movement checks.
+- Outside Vanta confirmation, worker assignment, wage incurrence, partial salary payment and full settlement.
+- Finance expense and supplier-credit purchase, partial and full supplier payments, and duplicate idempotency retry.
+- Owner contribution and withdrawal, paired internal transfer, exact account reconciliation and a linked financial reversal.
 
-| Check | Result |
+## Acceptance stages
+
+| Stage | Evidence |
 |---|---|
-| TypeScript | Passed with `node node_modules/typescript/bin/tsc --noEmit` in the latest Phase 6 check |
-| ESLint | Passed with `node node_modules/eslint/bin/eslint.js . --max-warnings=0` in the latest Phase 6 check |
-| Unit tests | 57 passed; 21 hosted tests skipped |
-| Hosted integration | 21 skipped; no authenticated hosted owner session was available |
-| E2E | Public/auth redirect, not-found, responsive login and security-header checks; see latest Phase 6 report |
-| Production build | Passed with `node node_modules/next/dist/bin/next build --webpack` |
-| Hosted SQL verification | Owner supplied read-only verifier outputs 1–8; structural markers, object, privilege, RLS, policy, storage, and constraint checks match the local migration. Functional owner acceptance is still pending. |
+| A — Structural database verification | Required migration markers and RPCs, verified business policy, Phase 4 gate, private bill bucket, expected API privileges, and acceptance runner objects. |
+| B — Booking workflow verification | Customer, zero-advance booking, advance booking, persisted bookings and the advance movement. |
+| C — Staff wage workflow verification | Outside Vanta event and worker assignment, incurred wage, partial payment and full settlement. |
+| D — Finance workflow verification | Expense, supplier credit, partial/full settlement, idempotent retry, owner movements, transfer, reconciliation and reversal. |
+| E — Owner approval | Explicit active Super Admin acknowledgement at AAL2 for a fully passing run. |
+| F — Production activation | Separate explicit acknowledgement; audited owner-only RPC enables the Phase 5 gate. |
+| G — Post-activation verification | Hosted readiness, gate, bucket and expense form availability are verified. |
 
-## Synthetic fixtures
+## Exact hosted execution order
 
-`tests/unit/finance.test.ts` covers account cash flow, supplier credit, owner movement, staff settlement, internal transfer, cross-month costs, shared allocation, detailed items and large amounts. Expected values include: ₹80,000 closing cash in fixture 1; ₹10,000 expense/₹4,000 paid/₹6,000 due; ₹23,500 owner scenario funds with no profit impact; ₹5,000 wage paid in two settlements; ₹50,000 combined funds after a ₹10,000 transfer; ₹333.67/₹667.33 shared expense allocation; and ₹5,100 detailed purchase items.
+1. Run `supabase/manual/phase5_acceptance_preflight.sql` in the selected project's Supabase SQL Editor. Confirm the reported Phase 4 gate is true and Phase 5 gate is false. Resolve any missing prerequisite before proceeding.
+2. Review and run `supabase/migrations/20261228002400_024_phase5_acceptance_workflow.sql` once in SQL Editor. It refuses to overwrite an existing acceptance workflow and does not enable the Phase 5 gate.
+3. Run `supabase/manual/phase5_acceptance_tests.sql` to confirm the RPC surface and read the owner execution note.
+4. Sign in as the active Super Admin, complete MFA to AAL2, and open `/settings/system`. Choose **Run synthetic acceptance tests**.
+5. Run `supabase/manual/phase5_acceptance_verification.sql`. All four test stages and rollback must pass. If one fails, resolve that failure and rerun the tests. Do not approve a failed run.
+6. On `/settings/system`, review the results, tick the owner approval acknowledgement and choose **Approve acceptance**.
+7. Tick the separate production activation acknowledgement and choose **Activate Phase 5 posting**. This is the only step that changes the live posting gate; its actor and result are written to `audit_logs`.
+8. Run `supabase/manual/phase5_post_activation_checks.sql`; then choose **Verify post-activation readiness** in `/settings/system`.
+9. Open `/finance/expenses/new` and confirm that the expense form reports posting available. Do not submit a real expense merely to verify the screen.
 
-## Required owner acceptance not yet verified
+The test, approval, activation and post-activation calls must run through the authenticated application. Supabase SQL Editor does not carry the signed-in owner JWT and AAL2 claim; these scripts do not impersonate a user or set JWT claims. The SQL Editor test/approval/activation scripts are read-only.
 
-The hosted structural checks pass, but the Phase 5 gate is false and blocks posting RPCs. This means posting acceptance cannot be completed while the gate remains false. Enabling the gate would expose live posting to the authorized owner in the hosted project, so obtain explicit owner authorization for a controlled synthetic test window first. Do not run the current gate-enable script unchanged: its `owner_checks_complete` guard requires posting tests to have passed already.
+The previous `supabase/manual/enable_phase5_posting_after_owner_verification.sql` is now a read-only deprecation notice and status query. Never set an owner-check flag or update the gate manually.
 
+### Other Phase 5 checks
 
-- Run Phase 3.14 zero-advance and payment-enabled bookings, refresh, and confirm persisted state. Then complete Phase 4 owner booking/staff/wage acceptance and enable the Phase 4 gate only through its reviewed process.
-- After an owner-authorized controlled test window is approved, verify with synthetic records: quick and detailed expense creation, item rounding, optional zero payment, partial/full supplier credit, duplicate request retry, duplicate references, concurrent supplier settlement, reversals, owner movements, transfer pairs, account reconciliation and historical date reporting.
-- Verify a December 31 purchase used by a completed January 1 session is December cash outflow, January direct cost and zero December matched cost. Verify the ₹1,001 shared cost allocates ₹333.67/₹667.33.
-- Verify an unauthorized/non-owner session cannot read bank details/bills or call posting RPCs, and that an invalid file signature, oversize file, duplicate, failed upload and signed URL expiry are handled safely.
-- Capture authenticated screenshots of all major Finance screens at required mobile/tablet/desktop sizes and both Carbon themes. No authenticated screenshot or owner session is available in the workspace.
-- Read-only hosted structural verification is now reported complete from outputs 1–8. Perform posting acceptance only through the approved controlled test window and record its evidence before considering the gate final.
+This runner also checks quick and detailed expense creation, exact item totals, zero initial payment, and duplicate payment-reference rejection. It does not simulate two concurrent authenticated PostgreSQL sessions, validate browser bill upload/signature handling, or verify cross-month report presentation. Existing unit fixtures cover exact shared-cost allocation (`₹1,001` to `₹333.67` / `₹667.33`) and cross-month calculations; these are not hosted acceptance evidence. Keep those additional authenticated/reporting and attachment checks in the Phase 5 release checklist. The owner activation RPC intentionally gates on the explicit database business-function suite above; it does not claim those separate UI, multi-session or backup checks have passed.
 
-## Manual SQL Editor instructions
+## Verification status
 
-The owner supplied outputs 1–8 from `verify_phase5.sql`. Reported results show migration markers 011–015 and required objects present, the public RPCs executable by `authenticated` but not `anon` or `PUBLIC`, private helper functions inaccessible to API roles, RLS enabled on all nine listed finance tables, no direct authenticated table writes, owner-scoped data read policies plus an active-category read policy, private bill storage policies, and constraints matching migration 015. The raw Phase 4 gate row is `true` (owner-supplied `updated_at`: 2026-12-27 02:19:06.24945+00) and the Phase 5 gate is `false` (`updated_at`: 2026-12-27 04:08:56.161774+00). Both Phase 6 gate queries agree. These outputs verify only the raw gate rows; they do not verify end-to-end owner workflows.
+### Owner-reported failure and time repair (28-12-2026)
 
-## Current status
+Owner run `7013b8a5-083b-4eae-a607-82c74a563e07` reported structural verification and rollback passed, booking acceptance failed, and wages/finance did not run. The booking call supplied PostgreSQL `CURRENT_TIME` (`time with time zone`) to an RPC declared with `time without time zone`. This does not indicate that the booking RPC is missing: the structural signature check passed.
 
-Phase 5 is **implemented locally and structurally verified in the hosted database, with posting acceptance still blocked**. The owner supplied verifier outputs 1–8 reporting markers 011–015, required objects and RPC grants, RLS/policies, private storage, and constraints present. The Phase 4 gate row is true and the Phase 5 gate remains false. Synthetic owner workflows, financial persistence, concurrency/idempotency, and authenticated bill access still require acceptance. Do not declare Phase 5 complete or enable its posting gate until those checks pass.
+Forward migration `20261228002500_025_fix_phase5_acceptance_time.sql` replaces only the acceptance runner. All its date/time inputs now derive from one transaction-start instant in Asia/Kolkata, with explicitly typed `date` and `time without time zone` variables. The repair keeps the owner/MFA guard, rollback assertions, existing failed-run evidence, and disabled posting gate. Migration 024 remains unchanged. The repair checks the installed runner's source against the expected migration-024 body and aborts on drift; do not bypass this check if it fails.
+
+For the already-installed workflow:
+
+1. Review and apply `supabase/manual/repair_phase5_acceptance_time.sql` in the existing project's SQL Editor after authorizing the hosted repair. This is the SQL Editor copy of migration 025; run one copy only, and do not rerun migration 024.
+2. Run `supabase/manual/verify_phase5_acceptance_time.sql`. Repair/typed-time/IST/guard flags should be true, anonymous execution false, and Phase 5 posting still false. The prior failed run remains visible until rerun.
+3. Optionally run `supabase/tests/phase5_acceptance_time.sql`; it checks types, IST date rollover and RPC signature resolution using PREPARE without executing financial functions.
+4. Reload `/settings/system` with owner MFA and choose **Run synthetic acceptance tests** again. Approve/activate only if all stages and rollback pass. The repair itself does not certify acceptance or authorize activation.
+
+The source repair and SQL regression checks are prepared locally. This workspace has not applied migration 025 or rerun hosted acceptance. The owner-reported failure is the latest runtime evidence.
+
+The owner previously supplied structural checks showing Phase 4 enabled, Phase 5 disabled, the Phase 5 base schema present, expected six privilege checks false, and the Phase 4 columns present. The owner now reports an executed migration-024 acceptance run with structural and rollback checks passed and booking acceptance failed as detailed above. This workspace did not execute hosted SQL. Owner approval, production activation and post-activation form availability remain unverified.

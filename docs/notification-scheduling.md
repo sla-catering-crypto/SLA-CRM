@@ -1,0 +1,9 @@
+# Notification scheduling
+
+`notification_jobs` is an idempotent queue. The service role scheduler creates jobs from `booking_sessions` using Asia/Kolkata calendar boundaries and stores UTC `timestamptz` values. A unique delivery key prevents duplicate logical reminders. Claims use row locks with `SKIP LOCKED`; retries are bounded and stale claims are recovered. Before delivery, the worker compares the current session schedule/status and current payment state to the queued job. Rescheduled, cancelled or completed work and settled balances are suppressed. Time passing never completes a booking.
+
+Event reminders include three-day, one-day and 06:00 event-day reminders, a user-configured preparation time, and an optional completion follow-up delay. Early-event preparation is clamped before the session start. Finance reminders are opt-in and cover completed booking balances, confirmed unpaid staff wages and supplier due/overdue balances. Monthly review/missing budget reminders use the first day in Asia/Kolkata. Budget alerts are evaluated by the worker from the authoritative monthly budget RPC and deduplicated by budget revision, scope and threshold.
+
+The current cancellation RPC posts any refund due atomically with approval and the refund movement. There is no persisted pending-refund state in the installed schema, so Phase 8 cannot schedule a pending-refund reminder without a separately approved business workflow/schema. Backup failure notification also remains part of the separate Phase 2 backup monitor: backup execution is independent of this scheduler, and the disabled backup workflow has not been activated or verified. Do not infer either feature from an operational notification worker.
+
+No schedule is operational until the owner applies migration 017, configures the Edge Function and secrets, installs the reviewed Cron invocation, then verifies a synthetic reminder and its suppression after a schedule/status change.

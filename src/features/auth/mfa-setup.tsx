@@ -20,7 +20,7 @@ export function MfaSetup({ hasVerifiedFactor }: { hasVerifiedFactor: boolean }) 
     setError("");
     try {
       const supabase = createSupabaseBrowserClient();
-      const result = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SLA CRM owner" });
+      const result = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SLA CRM" });
       if (result.error || !result.data.totp) setError("Authenticator setup failed. Try again.");
       else { setFactorId(result.data.id); setQrCode(result.data.totp.qr_code); setSecret(result.data.totp.secret); }
     } catch {

@@ -1,0 +1,3107 @@
+{
+  "primaryRun": {
+    "startTime": "2026-12-29T02:54:05.239Z",
+    "duration": 437850.093,
+    "expected": 238,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "targetedRerun": null,
+  "checks": [
+    {
+      "file": "interactions.spec.ts",
+      "title": "mobile shell has five equal destinations, a usable drawer and accessible action sheets",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 11397
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "mobile shell has five equal destinations, a usable drawer and accessible action sheets",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 20261
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "resize, keyboard viewport and rejected navigation preserve unsaved fields",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 738
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "resize, keyboard viewport and rejected navigation preserve unsaved fields",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1609
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerNew: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1080
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerNew: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1979
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerEdit: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 956
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerEdit: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1917
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "invitationPassword: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 929
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "invitationPassword: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2168
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "budget: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1073
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "budget: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2113
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "business: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1048
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "business: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1780
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "notificationPreferences: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 841
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "notificationPreferences: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2014
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "userInvitation: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1062
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "userInvitation: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2346
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "userProfile: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1029
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "userProfile: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3315
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "permissions: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1136
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "permissions: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2149
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "periodClose: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 929
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "periodClose: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1881
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "periodReopen: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 894
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "periodReopen: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1972
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "sessions: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 792
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "sessions: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1714
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplier: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 901
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplier: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2409
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "owner: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1132
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "owner: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2233
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "transfer: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1079
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "transfer: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2241
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "reconciliation: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 985
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "reconciliation: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1927
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplierPayment: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1098
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplierPayment: errors retain values, transport failures recover and success reaches the intended action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2253
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerPayment: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1029
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerPayment: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3332
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "salary: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1133
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "salary: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1806
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "cancellation: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1127
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "cancellation: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2073
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "reversal: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 998
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "reversal: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1732
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "completion: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1001
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "completion: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1822
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "salaryReversal: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1062
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "salaryReversal: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1818
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "wageConfirmation: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 943
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "wageConfirmation: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1926
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "wageCorrection: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1012
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "wageCorrection: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1645
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "financeReversal: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1136
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "financeReversal: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1831
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplierStatus: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 999
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "supplierStatus: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2327
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerArchive: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 988
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "customerArchive: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2516
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "policy: modal submit handles rejection, network failure and success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1152
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "policy: modal submit handles rejection, network failure and success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1941
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "booking sessions and menus keep edited values through additions and confirmed removals",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1634
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "booking sessions and menus keep edited values through additions and confirmed removals",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2447
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "expense dynamic rows retain both quick and detailed entries; failed save and retry are recoverable",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1297
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "expense dynamic rows retain both quick and detailed entries; failed save and retry are recoverable",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2318
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "responsive user cards expose role, status, profile and secondary details",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 504
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "responsive user cards expose role, status, profile and secondary details",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1265
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "Cash account editor: responsive modal and recoverable submissions",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1891
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "Cash account editor: responsive modal and recoverable submissions",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3700
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "Bank account editor: responsive modal and recoverable submissions",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2099
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "Bank account editor: responsive modal and recoverable submissions",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3921
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "UPI account editor: responsive modal and recoverable submissions",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2090
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "UPI account editor: responsive modal and recoverable submissions",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3628
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "bill upload preserves the selection on server/network failure and supports removal",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 553
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "bill upload preserves the selection on server/network failure and supports removal",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1623
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "document generation shows HTTP and network errors without losing its retry control",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 497
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "interactions.spec.ts",
+      "title": "document generation shows HTTP and network errors without losing its retry control",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1257
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "login: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1926
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "login: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3300
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "recovery: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1665
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "recovery: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2596
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "password: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1677
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "password: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2459
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "invitationPassword: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1877
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "invitationPassword: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2485
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "mfa: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1738
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "mfa: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2570
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerNew: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3549
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerNew: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3848
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerEdit: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3544
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerEdit: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3888
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "booking: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 5053
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "booking: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4835
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "outsideVanta: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4886
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "outsideVanta: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4994
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "quotation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4825
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "quotation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4566
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "staff: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4052
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "staff: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 5259
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerPayment: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3379
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerPayment: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4070
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "salary: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3572
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "salary: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4126
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "cancellation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3862
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "cancellation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4482
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3377
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 5314
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "completion: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3571
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "completion: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4582
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "expense: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4045
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "expense: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4599
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "expenseCorrection: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3216
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "expenseCorrection: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4097
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "bills: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3255
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "bills: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3902
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplier: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3511
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplier: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4797
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplierPayment: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3960
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplierPayment: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4891
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "owner: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3554
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "owner: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3801
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "transfer: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3545
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "transfer: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3906
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reconciliation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3441
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reconciliation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4450
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "allocation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3425
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "allocation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4197
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "financeFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3386
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "financeFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4006
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "budget: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3811
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "budget: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3933
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "business: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3532
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "business: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4295
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "policy: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4137
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "policy: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4254
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "paymentAccounts: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4066
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "paymentAccounts: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3953
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "notificationPreferences: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3767
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "notificationPreferences: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4899
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "userInvitation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3826
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "userInvitation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4204
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "userProfile: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3738
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "userProfile: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3988
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "permissions: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4775
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "permissions: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4509
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "staffLinks: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3384
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "staffLinks: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4128
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "users: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4262
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "users: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4886
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "activity: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4162
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "activity: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4684
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "document: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3290
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "document: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4158
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "whatsapp: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3552
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "whatsapp: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4459
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "table: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3434
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "table: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4364
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "metrics: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3320
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "metrics: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4473
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "dashboardFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3240
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "dashboardFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4086
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "salaryReversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3443
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "salaryReversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4218
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "wageConfirmation: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3421
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "wageConfirmation: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4401
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "wageCorrection: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3452
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "wageCorrection: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4456
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "periodClose: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3343
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "periodClose: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4128
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "periodReopen: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3184
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "periodReopen: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4295
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "financeReversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3494
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "financeReversal: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4382
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplierStatus: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3415
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "supplierStatus: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4401
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerArchive: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3362
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerArchive: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4271
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerRestore: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3104
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "customerRestore: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4635
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "calendar: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3645
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "calendar: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4310
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "vantaDirectory: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3922
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "vantaDirectory: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4754
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "documentLibrary: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3264
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "documentLibrary: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4165
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "acceptance: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3726
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "acceptance: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4207
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "devices: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3115
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "devices: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4044
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "sessions: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3371
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "sessions: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4082
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "invitationActions: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3119
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "invitationActions: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4183
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "install: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3618
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "install: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4280
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "theme: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3316
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "theme: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4156
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reportFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3620
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "reportFilters: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 5456
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "budgetHistory: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3303
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "budgetHistory: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4046
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "ownerProfile: responsive labels, controls and data across all sizes and themes",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3259
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "layout.spec.ts",
+      "title": "ownerProfile: responsive labels, controls and data across all sizes and themes",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 4052
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "login: auth response keeps entered fields and releases the submit control",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 557
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "login: auth response keeps entered fields and releases the submit control",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 3764
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "recovery: auth response keeps entered fields and releases the submit control",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 567
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "recovery: auth response keeps entered fields and releases the submit control",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1610
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "password: auth response keeps entered fields and releases the submit control",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 509
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "password: auth response keeps entered fields and releases the submit control",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1389
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "mfa: invalid service response retains the code and recovers the verify button",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 456
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "mfa: invalid service response retains the code and recovers the verify button",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1377
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "booking: draft submission handles validation, network failure and synthetic success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1095
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "booking: draft submission handles validation, network failure and synthetic success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2489
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "outsideVanta: draft submission handles validation, network failure and synthetic success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1147
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "outsideVanta: draft submission handles validation, network failure and synthetic success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2234
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "quotation: draft submission handles validation, network failure and synthetic success",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1198
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "quotation: draft submission handles validation, network failure and synthetic success",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2405
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "staff: copied worker days and removals preserve the original assignment",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 631
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "staff: copied worker days and removals preserve the original assignment",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1757
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "allocation: exact amounts, add/remove rows and recoverable submissions",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1093
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "allocation: exact amounts, add/remove rows and recoverable submissions",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2222
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "expenseCorrection: rejected and interrupted corrections retain amount and reason",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 655
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "expenseCorrection: rejected and interrupted corrections retain amount and reason",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 2498
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "acceptance: synthetic runner recovers failures without enabling posting",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 796
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "acceptance: synthetic runner recovers failures without enabling posting",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1804
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "customerRestore: rejection, network recovery and synthetic success reach the action",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 803
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "customerRestore: rejection, network recovery and synthetic success reach the action",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1377
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "dashboardFilters: month and year submit their selected GET parameters",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 448
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "dashboardFilters: month and year submit their selected GET parameters",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1473
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "financeFilters: month and year submit their selected GET parameters",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 554
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "financeFilters: month and year submit their selected GET parameters",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1297
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "reportFilters: custom date parameters submit and reset targets the current month",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 557
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "reportFilters: custom date parameters submit and reset targets the current month",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1575
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "users: role and status filtering can be reset without losing the directory",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 644
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "users: role and status filtering can be reset without losing the directory",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1811
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "activity: search, dates and advanced filters reset together",
+      "browser": "chromium",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 636
+        }
+      ],
+      "evidence": "primary-run"
+    },
+    {
+      "file": "remaining-actions.spec.ts",
+      "title": "activity: search, dates and advanced filters reset together",
+      "browser": "firefox",
+      "status": "expected",
+      "runs": [
+        {
+          "status": "passed",
+          "durationMs": 1521
+        }
+      ],
+      "evidence": "primary-run"
+    }
+  ]
+}

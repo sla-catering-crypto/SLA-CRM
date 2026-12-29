@@ -1,8 +1,8 @@
-import Link from "next/link";
 import Decimal from "decimal.js";
 import { InlineNotification } from "@carbon/react";
 import { PageContainer, PageHeader, SummaryTile } from "@/components/page-layout";
 import { NewRecordButton } from "@/components/new-record-button";
+import { PageActionsMenu } from "@/components/page-actions-menu";
 import { OutsideVantaDirectory, type OutsideVantaEventRow } from "@/features/outside-vanta/outside-vanta-directory";
 import { requireOwner } from "@/lib/auth/owner";
 import { formatINR } from "@/lib/format/india";
@@ -16,11 +16,13 @@ type BookingRow = {
 };
 
 export default async function OutsideVantaPage() {
-  const { supabase } = await requireOwner();
+  const { supabase, user } = await requireOwner();
   const { data: bookings, error } = await supabase.from("bookings")
     .select("id, booking_code, function_type, default_venue, booking_status, vehicle_charge, additional_charges, discount, pricing_snapshot, customers(full_name, mobile)")
     .eq("booking_type", "outside_vanta").order("created_at", { ascending: false }).limit(200);
-  const bookingRows = (bookings ?? []) as BookingRow[];
+  const lifecycle = await supabase.from("record_lifecycle").select("entity_id").eq("entity_type", "outside_vanta").in("current_state", ["archived", "recycle_bin", "permanently_deleted"]);
+  const hidden = new Set((lifecycle.data ?? []).map((row) => row.entity_id));
+  const bookingRows = ((bookings ?? []) as BookingRow[]).filter((booking) => !hidden.has(booking.id));
   const ids = bookingRows.map((booking) => booking.id);
   const [sessionResult, staffResult, expenseResult, movementResult, readinessResult] = await Promise.all([
     ids.length ? supabase.from("booking_sessions").select("id, booking_id, starts_at, session_status").in("booking_id", ids).order("starts_at") : Promise.resolve({ data: [], error: null }),
@@ -81,7 +83,7 @@ export default async function OutsideVantaPage() {
   const dataUnavailable = Boolean(error || staffResult.error || expenseResult.error || movementResult.error || sessionResult.error);
 
   return <PageContainer className="outside-vanta-page"><div className="booking-page__column">
-    <PageHeader title="Outside Vanta" current="Outside Vanta" description="Outside Vanta events use the shared booking, meal-session and payment records." actions={<><NewRecordButton href="/outside-vanta/new" label="New event" /><Link className="cds--btn cds--btn--tertiary" href="/outside-vanta/staff-payments">Staff payments</Link></>} />
+    <PageHeader title="Outside Vanta" current="Outside Vanta" actions={<PageActionsMenu primary={{ label: "New event", href: "/outside-vanta/new" }} secondary={[{ label: "Assignments and wages", href: "/outside-vanta/staff-payments" }]} />} />
     {dataUnavailable ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Some event financial data is unavailable" subtitle="The Phase 4 migration may not be installed or owner read policies may be incomplete. No missing values are replaced with estimates." /> : null}
     {!phase4Ready ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Financial posting is locked" subtitle="Outside Vanta confirmation and wage payments stay disabled until the Phase 3.14 hosted checks pass and the Phase 4 gate is enabled." /> : null}
     <section className="summary-grid" aria-label="Outside Vanta overview">
@@ -90,7 +92,6 @@ export default async function OutsideVantaPage() {
       <SummaryTile label="Customer outstanding" detail="Confirmed event balances">{dataUnavailable ? "Unavailable" : formatINR(customerOutstanding)}</SummaryTile>
       <SummaryTile label="Staff wages pending" detail="Incurred wage obligations only">{staffResult.error || expenseResult.error || movementResult.error ? "Unavailable" : formatINR(pendingWages)}</SummaryTile>
     </section>
-    <div className="outside-vanta-directory__links"><Link href="/outside-vanta/staff-payments">Manage staff and record salary payments</Link></div>
-    {error ? <p role="alert">Outside Vanta events could not be loaded. Check owner access and hosted database setup.</p> : eventRows.length ? <OutsideVantaDirectory events={eventRows} /> : <div className="empty-state"><h2>No Outside Vanta events yet</h2><p>Create an event draft to reuse customer details, meal sessions and the existing payment workflow.</p><NewRecordButton href="/outside-vanta/new" label="Create Outside Vanta event" /></div>}
+    {error ? <p role="alert">Outside Vanta events could not be loaded. Check owner access and hosted database setup.</p> : eventRows.length ? <OutsideVantaDirectory events={eventRows} userEmail={user.email ?? undefined} /> : <div className="empty-state"><h2>No Outside Vanta events yet</h2><p>Create an event draft to reuse customer details, meal sessions and the existing payment workflow.</p><NewRecordButton href="/outside-vanta/new" label="Create Outside Vanta event" /></div>}
   </div></PageContainer>;
 }

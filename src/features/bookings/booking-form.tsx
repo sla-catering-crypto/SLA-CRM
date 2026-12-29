@@ -29,7 +29,7 @@ import { formatINR } from "@/lib/format/india";
 import { calculateBookingAmounts, calculateCustomerBalance } from "@/lib/money/booking";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { deleteSafeDraft, readSafeDraft, saveSafeDraft } from "@/features/drafts/indexed-db";
-import { confirmBooking, saveBookingDraft, searchBookingCustomers, type BookingCustomerOption, type BookingDraftResult, type BookingFinancialResult } from "./actions";
+import { acknowledgeBookingScheduleConflicts, confirmBooking, saveBookingDraft, searchBookingCustomers, type BookingCustomerOption, type BookingDraftResult, type BookingFinancialResult } from "./actions";
 import { savePaymentAccount, saveUpiPaymentAccount } from "@/features/settings/payment-account-actions";
 import type { PaymentAccountInput, UpiPaymentAccountInput } from "@/features/settings/payment-account-schema";
 import { type SafeDraftSession } from "@/features/drafts/safe-draft";
@@ -147,7 +147,7 @@ function toRestoredSession(session: SafeDraftSession): BookingSessionValues {
   };
 }
 
-export function BookingForm({ identityKey, customerOptions = [], initialCustomerId = "", requestId, bookingId, revision, initialValues, initialStaffAssignments = [], staffAssignmentsLoadError = null, bookingType = "regular", phase4PostingReady = false, policy, policyStatus, policyLoadError, accounts, upiAccounts, accountLoadError }: {
+export function BookingForm({ identityKey, customerOptions = [], initialCustomerId = "", requestId, bookingId, revision, initialValues, initialStaffAssignments = [], staffAssignmentsLoadError = null, bookingType = "regular", phase4PostingReady = false, quotationIntent = false, policy, policyStatus, policyLoadError, accounts, upiAccounts, accountLoadError }: {
   identityKey: string;
   customerOptions?: BookingCustomerOption[];
   initialCustomerId?: string;
@@ -159,6 +159,7 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
   staffAssignmentsLoadError?: string | null;
   bookingType?: "regular" | "outside_vanta";
   phase4PostingReady?: boolean;
+  quotationIntent?: boolean;
   policy: BusinessPolicy | null;
   policyStatus: BusinessPolicyStatus | null;
   policyLoadError: string | null;
@@ -203,6 +204,11 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
   const [draftState, setDraftState] = useState<DraftState>("none");
   const [draftChecked, setDraftChecked] = useState(false);
   const [saveResult, setSaveResult] = useState<BookingDraftResult | null>(null);
+  const submissionInFlight = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [scheduleAck, setScheduleAck] = useState<{ ok: boolean; message: string } | null>(null);
+  const [scheduleAckReason, setScheduleAckReason] = useState("");
+  const [scheduleAckBusy, setScheduleAckBusy] = useState(false);
   const [staffAssignments, setStaffAssignments] = useState<StaffAssignmentDraft[]>(initialStaffAssignments);
   const [confirmResult, setConfirmResult] = useState<BookingFinancialResult | null>(null);
   const [clearConfirmationOpen, setClearConfirmationOpen] = useState(false);
@@ -390,6 +396,7 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
   };
 
   const submitDraft = async () => {
+    if (submissionInFlight.current) return;
     clearErrors();
     const values = getValues();
     const validDraft = bookingDraftSchema.safeParse(values);
@@ -398,7 +405,10 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
       return;
     }
     setSaveResult(null);
+    setScheduleAck(null);
     setConfirmResult(null);
+    submissionInFlight.current = true;
+    setSubmitting(true);
     const fingerprint = JSON.stringify({ values, bookingId: currentBookingId ?? null, revision: currentRevision ?? null });
     let requestKey = bookingSaveRequest.id;
     if (bookingSaveRequest.fingerprint !== fingerprint) {
@@ -406,7 +416,9 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
       setBookingSaveRequest({ id: requestKey, fingerprint });
     }
     const phase4Managed = bookingType === "outside_vanta" || initialStaffAssignments.length > 0 || staffAssignments.length > 0;
-    const result = await saveBookingDraft(validDraft.data, requestKey, currentBookingId && currentRevision ? { id: currentBookingId, revision: currentRevision } : undefined, staffAssignments, phase4Managed);
+    const result: BookingDraftResult = await saveBookingDraft(validDraft.data, requestKey, currentBookingId && currentRevision ? { id: currentBookingId, revision: currentRevision } : undefined, staffAssignments, phase4Managed)
+      .catch(() => ({ ok: false, message: "The booking draft could not be confirmed. Your entries are retained; check booking history before retrying." }))
+      .finally(() => { submissionInFlight.current = false; setSubmitting(false); });
     setSaveResult(result);
     if (result.ok && result.bookingId && result.revision) {
       setCurrentBookingId(result.bookingId);
@@ -415,7 +427,11 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
   };
 
   const submitConfirmation = () => {
+    if (submissionInFlight.current) return;
     void handleSubmit(async (values) => {
+      if (submissionInFlight.current) return;
+      submissionInFlight.current = true;
+      setSubmitting(true);
       setConfirmResult(null);
       const fingerprint = JSON.stringify({ values, bookingId: currentBookingId ?? null, revision: currentRevision ?? null });
       let requestKey = confirmationRequest.id;
@@ -424,7 +440,9 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
         setConfirmationRequest({ id: requestKey, fingerprint });
       }
       const phase4Managed = bookingType === "outside_vanta" || initialStaffAssignments.length > 0 || staffAssignments.length > 0;
-      const result = await confirmBooking(values, requestKey, currentBookingId && currentRevision ? { id: currentBookingId, revision: currentRevision } : undefined, staffAssignments, phase4Managed);
+      const result: BookingFinancialResult = await confirmBooking(values, requestKey, currentBookingId && currentRevision ? { id: currentBookingId, revision: currentRevision } : undefined, staffAssignments, phase4Managed)
+      .catch(() => ({ ok: false, message: "Booking confirmation could not be confirmed. Your entries are retained; check booking history before retrying." }))
+      .finally(() => { submissionInFlight.current = false; setSubmitting(false); });
       setConfirmResult(result);
       if (result.bookingId && result.draftRevision) {
         setCurrentBookingId(result.bookingId);
@@ -508,7 +526,8 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
   const policyVerified = policyStatus?.verification_status === "verified";
   return <PageContainer className="booking-page">
     <div className="booking-page__column">
-      <PageHeader title={bookingType === "outside_vanta" ? (bookingId ? "Edit Outside Vanta event" : "New Outside Vanta event") : (bookingId ? "Edit booking draft" : "New catering booking")} current={bookingType === "outside_vanta" ? "Outside Vanta" : (bookingId ? "Edit booking" : "New booking")} description={bookingType === "outside_vanta" ? "Use the shared booking and meal-session workflow for Outside Vanta events." : "Create a customer-linked booking draft with independently scheduled meal sessions."} />
+      <PageHeader title={bookingType === "outside_vanta" ? (bookingId ? "Edit Outside Vanta event" : "New Outside Vanta event") : (bookingId ? "Edit booking draft" : quotationIntent ? "New quotation draft" : "New catering booking")} current={bookingType === "outside_vanta" ? "Outside Vanta" : (bookingId ? "Edit booking" : quotationIntent ? "New quotation" : "New booking")} description={bookingType === "outside_vanta" ? "Use the shared booking and meal-session workflow for Outside Vanta events." : "Create a customer-linked booking draft with independently scheduled meal sessions."} />
+      {quotationIntent && !bookingId ? <InlineNotification kind="info" lowContrast hideCloseButton title="Quotation draft" subtitle="Save this booking draft, then generate the quotation PDF from its details." /> : null}
       {!policyVerified ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Booking confirmation needs a verified policy" subtitle={policyLoadError ?? `Policy status: ${policyStatus?.verification_status?.replaceAll("_", " ") ?? "unavailable"}. ${policyStatus?.missing_configuration.join("; ") ?? "Review Settings → Business Policies."}`} /> : null}
       {staffAssignmentsLoadError ? <InlineNotification kind="error" lowContrast hideCloseButton title="Staff assignments could not be loaded" subtitle={`${staffAssignmentsLoadError} Refresh this page before editing the booking so saved worker-day records are preserved.`} /> : null}
       {bookingType === "outside_vanta" && !phase4PostingReady ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Outside Vanta financial posting is locked" subtitle="Phase 3.14 hosted verification and the Phase 4 posting gate must pass before confirming an event or recording wages." /> : null}
@@ -516,7 +535,7 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
       <DraftRecoveryNotification state={draftState} onRestore={() => void restoreDraft()} onDiscard={() => void discardDraft()} />
 
       <form onSubmit={(event) => { event.preventDefault(); void submitDraft(); }} noValidate>
-        <FormSection title="Customer details" description="Select a repeat customer or enter a new customer. Shared mobile numbers are allowed.">
+        <FormSection title="Customer">
           <div className="booking-fields">
             <Search id="booking-customer-search" labelText="Find an existing customer" placeholder="Name, mobile number or customer code" value={customerSearchQuery} onChange={(event) => {
               const value = event.currentTarget.value;
@@ -536,6 +555,12 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
             <TextInput id="customer-name" labelText="Customer name" autoComplete="off" readOnly={Boolean(selectedCustomerId)} {...register("customerName")} invalid={Boolean(customerNameError)} invalidText={customerNameError} />
             <TextInput id="customer-mobile" labelText="Mobile number" type="tel" inputMode="tel" autoComplete="off" readOnly={Boolean(selectedCustomerId)} {...register("mobileNumber")} invalid={Boolean(mobileError)} invalidText={mobileError} />
             <TextInput id="customer-alternate-mobile" labelText="Alternate mobile number" type="tel" inputMode="tel" readOnly={Boolean(selectedCustomerId)} {...register("alternateMobile")} />
+          </div>
+          <TextArea id="customer-address" labelText="Customer address" rows={2} readOnly={Boolean(selectedCustomerId)} {...register("customerAddress")} />
+        </FormSection>
+
+        <FormSection title="Event details">
+          <div className="booking-fields">
             <TextInput id="function-type" labelText="Function type" {...register("functionType")} />
             <TextInput id="default-venue" labelText="Event venue" autoComplete="off" {...register("defaultVenue")} invalid={Boolean(venueError)} invalidText={venueError} />
             {bookingType === "outside_vanta" ? <>
@@ -546,28 +571,10 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
               <TextArea id="special-instructions" labelText="Special instructions" rows={3} {...register("specialInstructions")} />
             </> : null}
             <TextInput id="location-url" labelText="Google Maps link (optional)" type="url" placeholder="https://maps.google.com/…" {...register("locationUrl")} invalid={Boolean(errors.locationUrl)} invalidText={errors.locationUrl?.message} />
-            <TextInput id="vehicle-charges" labelText="Vehicle charge (INR)" inputMode="decimal" {...register("vehicleCharges")} invalid={Boolean(errors.vehicleCharges)} invalidText={errors.vehicleCharges?.message} />
-            <TextInput id="additional-charges" labelText="Additional charges (INR)" inputMode="decimal" {...register("additionalCharges")} invalid={Boolean(errors.additionalCharges)} invalidText={errors.additionalCharges?.message} />
-            <Select id="booking-discount-type" labelText="Discount type" value={watchedDiscountType === "fixed" && noDiscount ? "none" : watchedDiscountType} onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (value === "none") {
-                setValue("discountType", "fixed", { shouldDirty: true });
-                setValue("discount", "0.00", { shouldDirty: true, shouldValidate: true });
-              } else if (value === "fixed" || value === "percentage") {
-                setValue("discountType", value, { shouldDirty: true, shouldValidate: true });
-              }
-            }}>
-              <SelectItem value="none" text="No discount" />
-              <SelectItem value="fixed" text="Fixed amount" disabled={!policy?.fixed_discount_enabled} />
-              <SelectItem value="percentage" text="Percentage" disabled={!policy?.percentage_discount_enabled} />
-            </Select>
-            <TextInput id="booking-discount" labelText={watchedDiscountType === "percentage" ? "Discount percentage" : "Discount amount (INR)"} inputMode="decimal" type="number" min={0} max={watchedDiscountType === "percentage" ? 100 : undefined} step={watchedDiscountType === "percentage" ? 0.01 : 0.01} {...register("discount")} invalid={Boolean(errors.discount)} invalidText={errors.discount?.message} />
           </div>
-          <TextArea id="customer-address" labelText="Customer address" rows={2} readOnly={Boolean(selectedCustomerId)} {...register("customerAddress")} />
-          <TextArea id="booking-notes" labelText="Notes" rows={3} {...register("notes")} invalid={Boolean(errors.notes)} invalidText={errors.notes?.message} />
         </FormSection>
 
-        <FormSection title="Meal sessions" description="Each session owns its date, time, meal, counts, pricing mode and menu.">
+        <FormSection title="Meal sessions">
           {errors.sessions?.message ? <FieldError id="session-list-error" message={errors.sessions.message} /> : null}
           <div className="booking-session-list">
             {sessionArray.fields.map((field, index) => <SessionFields
@@ -588,8 +595,32 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
           <Button type="button" kind="tertiary" renderIcon={Add} onClick={addSession}>Add meal session</Button>
         </FormSection>
 
-        <FormSection title="Staff and wages" description="Daily worker assignments are internal. Adding staff does not create login accounts or post wage expenses.">
+        {bookingType === "outside_vanta" ? <FormSection title="Staff and wages">
           <StaffAssignmentEditor sessions={(watchedSessions ?? []).map((session) => ({ id: session.clientId, name: session.sessionName, date: session.date }))} value={staffAssignments} onChange={setStaffAssignments} />
+        </FormSection> : <Accordion className="booking-optional-staff"><AccordionItem title="Optional staff assignments">
+          <StaffAssignmentEditor sessions={(watchedSessions ?? []).map((session) => ({ id: session.clientId, name: session.sessionName, date: session.date }))} value={staffAssignments} onChange={setStaffAssignments} />
+        </AccordionItem></Accordion>}
+
+        <FormSection title="Charges">
+          <div className="booking-fields">
+            <TextInput id="vehicle-charges" labelText="Vehicle charge (INR)" inputMode="decimal" {...register("vehicleCharges")} invalid={Boolean(errors.vehicleCharges)} invalidText={errors.vehicleCharges?.message} />
+            <TextInput id="additional-charges" labelText="Additional charges (INR)" inputMode="decimal" {...register("additionalCharges")} invalid={Boolean(errors.additionalCharges)} invalidText={errors.additionalCharges?.message} />
+            <Select id="booking-discount-type" labelText="Discount type" value={watchedDiscountType === "fixed" && noDiscount ? "none" : watchedDiscountType} onChange={(event) => {
+              const value = event.currentTarget.value;
+              if (value === "none") {
+                setValue("discountType", "fixed", { shouldDirty: true });
+                setValue("discount", "0.00", { shouldDirty: true, shouldValidate: true });
+              } else if (value === "fixed" || value === "percentage") {
+                setValue("discountType", value, { shouldDirty: true, shouldValidate: true });
+              }
+            }}>
+              <SelectItem value="none" text="No discount" />
+              <SelectItem value="fixed" text="Fixed amount" disabled={!policy?.fixed_discount_enabled} />
+              <SelectItem value="percentage" text="Percentage" disabled={!policy?.percentage_discount_enabled} />
+            </Select>
+            <TextInput id="booking-discount" labelText={watchedDiscountType === "percentage" ? "Discount percentage" : "Discount amount (INR)"} inputMode="decimal" type="number" min={0} max={watchedDiscountType === "percentage" ? 100 : undefined} step={watchedDiscountType === "percentage" ? 0.01 : 0.01} {...register("discount")} invalid={Boolean(errors.discount)} invalidText={errors.discount?.message} />
+          </div>
+          <TextArea id="booking-notes" labelText="Notes" rows={3} {...register("notes")} invalid={Boolean(errors.notes)} invalidText={errors.notes?.message} />
         </FormSection>
 
         <div className="booking-payment-summary-grid">
@@ -637,12 +668,22 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
           <p className="sensitive-warning">{isDirty ? "Unsaved contact and other sensitive fields remain only in this tab. " : ""}Names, mobile numbers, venues, notes, menus, prices, staff, payments and attachments are never included in a local draft. Re-enter those fields after recovery.</p>
         </AccordionItem></Accordion>
 
-        {saveResult ? <><InlineNotification kind={saveResult.ok ? saveResult.conflicts?.length ? "warning" : "success" : "error"} lowContrast hideCloseButton title={saveResult.ok ? saveResult.conflicts?.length ? "Draft saved with schedule overlaps" : "Draft saved" : "Draft not saved"} subtitle={saveResult.message} />{saveResult.conflicts?.map((conflict) => <p key={conflict}>Overlap: {conflict}</p>)}{saveResult.ok && saveResult.bookingId ? <p><Link href={`${bookingType === "outside_vanta" ? "/outside-vanta" : "/bookings"}/${saveResult.bookingId}`}>Open {saveResult.bookingCode}</Link></p> : null}</> : null}
+        {saveResult ? <><InlineNotification kind={saveResult.ok ? saveResult.conflicts?.length ? "warning" : "success" : "error"} lowContrast hideCloseButton title={saveResult.ok ? saveResult.conflicts?.length ? "Draft saved with schedule overlaps" : "Draft saved" : "Draft not saved"} subtitle={saveResult.message} />{saveResult.conflicts?.map((conflict) => <p key={conflict}>Overlap: {conflict}</p>)}{saveResult.ok && saveResult.conflicts?.length && currentBookingId ? <div className="schedule-acknowledgement">
+          <p>Review the conflicting sessions. Acknowledgement applies only to this exact saved schedule; editing it requires a new review.</p>
+          <TextInput id="schedule-ack-reason" labelText="Reason for accepting the overlap" value={scheduleAckReason} onChange={(event) => setScheduleAckReason(event.currentTarget.value)} maxLength={1000} />
+          <Button type="button" kind="tertiary" disabled={scheduleAckBusy || submitting || scheduleAckReason.trim().length < 3} onClick={async () => {
+            setScheduleAckBusy(true);
+            try { setScheduleAck(await acknowledgeBookingScheduleConflicts(currentBookingId, scheduleAckReason)); }
+            catch { setScheduleAck({ ok: false, message: "The acknowledgement could not be confirmed. Your reason is retained; review the schedule before retrying." }); }
+            finally { setScheduleAckBusy(false); }
+          }}>{scheduleAckBusy ? "Acknowledging…" : "Acknowledge current overlap"}</Button>
+          {scheduleAck ? <InlineNotification kind={scheduleAck.ok ? "success" : "error"} lowContrast hideCloseButton title={scheduleAck.ok ? "Overlap acknowledged" : "Overlap not acknowledged"} subtitle={scheduleAck.message} /> : null}
+        </div> : null}{saveResult.ok && saveResult.bookingId ? <p><Link href={`${bookingType === "outside_vanta" ? "/outside-vanta" : "/bookings"}/${saveResult.bookingId}`}>Open {saveResult.bookingCode}</Link></p> : null}</> : null}
         {confirmResult ? <InlineNotification kind={confirmResult.ok ? "success" : "error"} lowContrast hideCloseButton title={confirmResult.ok ? "Booking confirmed" : "Booking not confirmed"} subtitle={confirmResult.message} /> : null}
         <div className="booking-form__actions">
-          <Button type="submit" disabled={Boolean(staffAssignmentsLoadError) || Boolean(saveResult?.ok && !isDirty)}>Save draft</Button>
-          <Button kind="tertiary" type="button" onClick={() => setClearConfirmationOpen(true)}>Clear form</Button>
-          <Button kind="secondary" type="button" disabled={Boolean(staffAssignmentsLoadError) || !policyVerified || (bookingType === "outside_vanta" && !phase4PostingReady) || (staffAssignments.length > 0 && !phase4PostingReady) || (hasAdvance && (!watchedPaymentMethod || !availableAccounts.length || (watchedPaymentMethod === "upi" && !watchedUpiAccountId)))} onClick={() => { void submitConfirmation(); }}>Confirm booking</Button>
+          <Button type="submit" disabled={submitting || Boolean(staffAssignmentsLoadError) || Boolean(saveResult?.ok && !isDirty)}>Save draft</Button>
+          <Button kind="tertiary" type="button" disabled={submitting} onClick={() => setClearConfirmationOpen(true)}>Clear form</Button>
+          <Button kind="secondary" type="button" disabled={submitting || Boolean(staffAssignmentsLoadError) || !policyVerified || (saveResult?.ok && Boolean(saveResult.conflicts?.length) && !scheduleAck?.ok) || (bookingType === "outside_vanta" && !phase4PostingReady) || (staffAssignments.length > 0 && !phase4PostingReady) || (hasAdvance && (!watchedPaymentMethod || !availableAccounts.length || (watchedPaymentMethod === "upi" && !watchedUpiAccountId)))} onClick={() => { void submitConfirmation(); }}>Confirm booking</Button>
         </div>
       </form>
       {quickSetupKind ? <BookingPaymentAccountDialog kind={quickSetupKind} accounts={accountOptions} upiAccounts={upiOptions} onClose={() => setQuickSetupKind(null)} onSaved={() => { setQuickSetupKind(null); router.refresh(); }} /> : null}
@@ -676,7 +717,7 @@ export function BookingForm({ identityKey, customerOptions = [], initialCustomer
 type PaymentMethod = BookingFormValues["paymentMethod"];
 
 function PaymentForm({ children }: Readonly<{ children: ReactNode }>) {
-  return <FormSection title="Payment details" description="Leave the amount at zero to confirm without an advance.">{children}</FormSection>;
+  return <FormSection title="Payment">{children}</FormSection>;
 }
 
 function accountLabel(account: ReceivingAccount) {
@@ -862,6 +903,7 @@ function BookingPaymentAccountDialog({ kind, accounts, upiAccounts, onClose, onS
   const save = async () => {
     setBusy(true);
     setError("");
+    try {
     if (kind === "cash" || kind === "bank") {
       const input: PaymentAccountInput = kind === "cash"
         ? { accountType: "cash", accountId: "", accountName, nickname, notes: "", openingBalance: "", openingDate: "", isDefault: !defaultForType }
@@ -880,6 +922,8 @@ function BookingPaymentAccountDialog({ kind, accounts, upiAccounts, onClose, onS
     setBusy(false);
     if (!result.ok) { setError(result.message); return; }
     onSaved();
+    } catch { setError("Account setup could not be confirmed. Your entries are retained; refresh the account list before retrying."); }
+    finally { setBusy(false); }
   };
   const bankAccounts = accounts.filter((account) => account.account_type === "bank");
   return <Modal open modalHeading={kind === "cash" ? "Add Cash Account" : kind === "bank" ? "Add Bank Account" : "Add UPI Account"} modalLabel="Receiving account setup" primaryButtonText={busy ? "Saving…" : "Save account"} primaryButtonDisabled={busy || (kind === "upi" && !bankAccounts.length)} secondaryButtonText="Cancel" onRequestClose={onClose} onRequestSubmit={() => void save()}>

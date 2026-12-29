@@ -96,11 +96,12 @@ export function RecordPaymentDialog({ bookingId, accounts, upiAccounts, allowedM
     const values = { bookingId, amount, method, accountId, upiAccountId, date, time, reference, senderName, transferMethod, proofPath, notes };
     const fingerprint = JSON.stringify(values);
     if (request.current.fingerprint !== fingerprint) request.current = { key: crypto.randomUUID(), fingerprint };
-    const result = await recordBookingPayment(values, request.current.key);
-    setMessage(result.message);
-    setFailed(!result.ok);
-    setBusy(false);
-    if (result.ok) { stagedProof.current = null; router.refresh(); }
+    try {
+      const result = await recordBookingPayment(values, request.current.key);
+      setMessage(result.message); setFailed(!result.ok);
+      if (result.ok) { stagedProof.current = null; router.refresh(); }
+    } catch { setFailed(true); setMessage("The payment could not be confirmed. Your entries are retained; check payment history before retrying."); }
+    finally { setBusy(false); }
   };
 
   return <>

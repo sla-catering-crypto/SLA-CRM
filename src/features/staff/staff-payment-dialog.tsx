@@ -118,7 +118,7 @@ export function StaffPaymentDialog({ target, accounts, enabled }: {
   </>;
 }
 
-export function ReverseSalaryPaymentDialog({ movementId, transactionCode, enabled }: { movementId: string; transactionCode: string; enabled: boolean }) {
+export function ReverseSalaryPaymentDialog({ movementId, transactionCode, amount, enabled }: { movementId: string; transactionCode: string; amount: string; enabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
@@ -139,6 +139,7 @@ export function ReverseSalaryPaymentDialog({ movementId, transactionCode, enable
     <Button kind="danger--tertiary" size="sm" disabled={!enabled} onClick={() => setOpen(true)}>Reverse</Button>
     <Modal open={open} modalHeading={`Reverse ${transactionCode}`} primaryButtonText="Create linked reversal" secondaryButtonText="Cancel" primaryButtonDisabled={busy || reason.trim().length < 3} onRequestClose={() => setOpen(false)} onRequestSubmit={() => void submit()}>
       {message ? <InlineNotification kind={failed ? "error" : "success"} lowContrast hideCloseButton title={failed ? "Reversal not recorded" : "Reversal recorded"} subtitle={message} /> : null}
+      <p><strong>Original salary payment:</strong> {formatINR(amount)}. The linked reversal offsets this ledger movement and reduces the amount counted as paid wages.</p>
       <TextArea id={`reverse-${movementId}-reason`} labelText="Reason" rows={3} value={reason} onChange={(event) => setReason(event.currentTarget.value)} />
     </Modal>
   </>;
@@ -220,7 +221,7 @@ export function StaffPaymentHistory({ rows, enabled }: { rows: StaffPaymentHisto
     <div className="dashboard-section__heading"><h2>Staff payment history</h2></div>
     {rows.length ? <ul className="staff-payment-history">{rows.map((row) => <li key={row.id}>
       <span>{row.transactionCode} · {row.date} · {formatINR(row.amount)} · {row.method.replaceAll("_", " ")}{row.isReversal ? " · reversal" : ""}</span>
-      {!row.isReversal && !row.reversed ? <ReverseSalaryPaymentDialog movementId={row.id} transactionCode={row.transactionCode} enabled={enabled} /> : null}
+      {!row.isReversal && !row.reversed ? <ReverseSalaryPaymentDialog movementId={row.id} transactionCode={row.transactionCode} amount={row.amount} enabled={enabled} /> : null}
     </li>)}</ul> : <p>No salary payments have been posted.</p>}
   </section>;
 }

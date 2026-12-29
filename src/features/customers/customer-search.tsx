@@ -15,7 +15,7 @@ export function CustomerSearch({ initialQuery, initialSort }: { initialQuery: st
     if (sort !== "name") params.set("sort", sort);
     router.push(params.size ? `/customers?${params.toString()}` : "/customers");
   };
-  return <form className="search-toolbar" onSubmit={submit}>
+  return <form method="get" className="search-toolbar" onSubmit={submit}>
     <Search labelText="Search customers by name, mobile number or code" placeholder="Name, mobile number or customer code" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
     <Select id="customer-sort" labelText="Sort customers" value={sort} onChange={(event) => setSort(event.currentTarget.value)}><SelectItem value="name" text="Name" /><SelectItem value="recent" text="Recently added" /><SelectItem value="code" text="Customer code" /></Select>
     <Button type="submit">Search</Button>

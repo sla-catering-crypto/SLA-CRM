@@ -10,11 +10,12 @@ export function ArchiveCustomerButton({ customerId, revision, requestId }: { cus
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const router = useRouter();
-  const archive = () => startTransition(() => {
-    void archiveCustomer(customerId, revision, requestId).then((result) => {
+  const archive = () => startTransition(async () => {
+    try {
+      const result = await archiveCustomer(customerId, revision, requestId);
       setMessage(result.message);
       if (result.ok) router.push("/customers");
-    });
+    } catch { setMessage("Customer archive could not be confirmed. Review its current status before retrying."); }
   });
   return <>
     <Button kind="danger--tertiary" onClick={() => setOpen(true)}>Archive customer</Button>

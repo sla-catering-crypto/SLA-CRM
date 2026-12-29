@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-29",
+  "scope": "Public route checks and isolated component verification; authenticated pages and hosted writes remain unverified by explicit user choice.",
+  "inventory": {
+    "routePatterns": 70,
+    "protectedRoutePatterns": 63,
+    "dynamicRoutePatterns": 14,
+    "apiRoutes": 9,
+    "sourceFilesWithInteractiveSurfaces": 131,
+    "routeInteractiveSourceLinks": 274,
+    "interactiveElements": 1131,
+    "formElements": 40,
+    "modalAndDialogElements": 36,
+    "tableElements": 44,
+    "uploaderRelatedDeclarations": 59
+  },
+  "checks": [
+    {
+      "command": "npm.cmd run lint",
+      "status": "PASS",
+      "result": "ESLint exited 0 with no warnings."
+    },
+    {
+      "command": "npm.cmd run typecheck",
+      "status": "PASS",
+      "result": "tsc --noEmit exited 0."
+    },
+    {
+      "command": "npm.cmd test",
+      "status": "PASS_WITH_SKIPS",
+      "result": "115 passed; 31 hosted tests skipped."
+    },
+    {
+      "command": "npm.cmd run test:integration",
+      "status": "SKIPPED",
+      "result": "31 hosted integration tests skipped because an isolated hosted owner context was not available."
+    },
+    {
+      "command": "npm.cmd run test:ui -- --workers=2",
+      "status": "PASS",
+      "result": "238 passed across Chromium and Firefox, covering 63 component states, ten viewport widths and both Carbon themes."
+    },
+    {
+      "command": "npm.cmd run test:e2e -- --workers=2",
+      "status": "PASS_WITH_SKIPS",
+      "result": "158 passed; six owner-only cases skipped. All 70 discovered route patterns were checked anonymously in Chromium and Firefox, across both themes and ten viewport widths. Anonymous redirects verify access guards and public fallback only."
+    },
+    {
+      "command": "npm.cmd run build",
+      "status": "PASS",
+      "result": "Next.js 16.5.3 webpack production build compiled and generated all 65 static pages."
+    },
+    {
+      "command": "npm.cmd exec --yes --package=pnpm@10.31.0 -- pnpm audit --audit-level=moderate",
+      "status": "PASS",
+      "result": "No known vulnerabilities found."
+    }
+  ],
+  "unverified": [
+    "Full authenticated rendering of all 63 protected route patterns.",
+    "Live server action and API success/error behavior, role isolation, and financial posting against an authorized isolated database context.",
+    "Hosted integration, RLS, storage, document, notification, upload/download, backup recovery and physical device acceptance.",
+    "Owner-only protected E2E cases; the user selected public pages and isolated component checks and did not provide an MFA-complete browser session."
+  ]
+}

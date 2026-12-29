@@ -1,0 +1,722 @@
+[
+  {
+    "name": "login",
+    "files": [
+      "src/features/auth/auth-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "login: auth response keeps entered fields and releases the submit control"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "recovery",
+    "files": [
+      "src/features/auth/auth-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "recovery: auth response keeps entered fields and releases the submit control"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "password",
+    "files": [
+      "src/features/auth/auth-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "password: auth response keeps entered fields and releases the submit control"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "invitationPassword",
+    "files": [
+      "src/features/auth/invitation-setup-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "invitationPassword: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "mfa",
+    "files": [
+      "src/features/auth/mfa-setup"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "mfa: invalid service response retains the code and recovers the verify button"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "customerNew",
+    "files": [
+      "src/features/customers/customer-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "customerNew: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "customerEdit",
+    "files": [
+      "src/features/customers/customer-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "customerEdit: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "booking",
+    "files": [
+      "src/features/bookings/booking-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "booking: draft submission handles validation, network failure and synthetic success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "outsideVanta",
+    "files": [
+      "src/features/bookings/booking-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "outsideVanta: draft submission handles validation, network failure and synthetic success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "quotation",
+    "files": [
+      "src/features/bookings/booking-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "quotation: draft submission handles validation, network failure and synthetic success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "staff",
+    "files": [],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "staff: copied worker days and removals preserve the original assignment"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "customerPayment",
+    "files": [
+      "src/features/bookings/record-payment-dialog"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "customerPayment: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "salary",
+    "files": [
+      "src/features/staff/staff-payment-dialog"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "salary: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "cancellation",
+    "files": [
+      "src/features/bookings/booking-lifecycle-actions"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "cancellation: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "reversal",
+    "files": [
+      "src/features/bookings/booking-lifecycle-actions"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "reversal: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "completion",
+    "files": [
+      "src/features/bookings/booking-lifecycle-actions"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "completion: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "expense",
+    "files": [
+      "src/features/finance/expense-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "expenseCorrection",
+    "files": [
+      "src/features/finance/expense-adjustment-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "expenseCorrection: rejected and interrupted corrections retain amount and reason"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "bills",
+    "files": [
+      "src/features/finance/expense-bill-manager"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "supplier",
+    "files": [
+      "src/features/finance/supplier-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "supplier: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "supplierPayment",
+    "files": [
+      "src/features/finance/supplier-payment-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "supplierPayment: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "owner",
+    "files": [
+      "src/features/finance/movement-forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "owner: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "transfer",
+    "files": [
+      "src/features/finance/movement-forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "transfer: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "reconciliation",
+    "files": [
+      "src/features/finance/movement-forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "reconciliation: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "allocation",
+    "files": [
+      "src/features/finance/allocation-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "allocation: exact amounts, add/remove rows and recoverable submissions"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "financeFilters",
+    "files": [
+      "src/features/finance/finance-period-filter"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "financeFilters: month and year submit their selected GET parameters"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "budget",
+    "files": [
+      "src/features/budgets/budget-editor"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "budget: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "business",
+    "files": [
+      "src/features/settings/business-settings-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "business: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "policy",
+    "files": [
+      "src/features/settings/business-policy-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "policy: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "paymentAccounts",
+    "files": [
+      "src/features/settings/payment-accounts-manager"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "notificationPreferences",
+    "files": [
+      "src/features/notifications/preferences-form"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "notificationPreferences: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "userInvitation",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "userInvitation: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "userProfile",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "userProfile: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "permissions",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "permissions: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "staffLinks",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "users",
+    "files": [
+      "src/features/users/user-directory"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "users: role and status filtering can be reset without losing the directory"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "activity",
+    "files": [
+      "src/features/users/activity-log-explorer"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "activity: search, dates and advanced filters reset together"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "document",
+    "files": [
+      "src/features/documents/document-actions"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "whatsapp",
+    "files": [
+      "src/features/whatsapp/whatsapp-composer"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "table",
+    "files": [
+      "src/components/responsive-data-table"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "metrics",
+    "files": [
+      "src/components/page-layout"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "dashboardFilters",
+    "files": [
+      "src/features/dashboard/period-filter"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "dashboardFilters: month and year submit their selected GET parameters"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "salaryReversal",
+    "files": [
+      "src/features/staff/staff-payment-dialog"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "salaryReversal: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "wageConfirmation",
+    "files": [
+      "src/features/staff/staff-payment-dialog"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "wageConfirmation: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "wageCorrection",
+    "files": [
+      "src/features/staff/staff-payment-dialog"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "wageCorrection: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "periodClose",
+    "files": [
+      "src/features/finance/period-controls"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "periodClose: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "periodReopen",
+    "files": [
+      "src/features/finance/period-controls"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "periodReopen: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "financeReversal",
+    "files": [
+      "src/features/finance/reverse-movement-control"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "financeReversal: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "supplierStatus",
+    "files": [
+      "src/features/finance/supplier-status-control"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "supplierStatus: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "customerArchive",
+    "files": [
+      "src/features/customers/archive-customer-button"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "customerArchive: modal submit handles rejection, network failure and success"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "customerRestore",
+    "files": [
+      "src/features/customers/restore-customer-button"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "customerRestore: rejection, network recovery and synthetic success reach the action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "calendar",
+    "files": [
+      "src/features/calendar/workspace"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "vantaDirectory",
+    "files": [
+      "src/features/outside-vanta/outside-vanta-directory"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "documentLibrary",
+    "files": [
+      "src/features/documents/library"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "acceptance",
+    "files": [
+      "src/features/settings/phase5-acceptance-panel"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "acceptance: synthetic runner recovers failures without enabling posting"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "devices",
+    "files": [
+      "src/features/notifications/device-controls"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "sessions",
+    "files": [
+      "src/features/users/session-controls"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "sessions: errors retain values, transport failures recover and success reaches the intended action"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "invitationActions",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "install",
+    "files": [
+      "src/features/pwa/install-panel"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "theme",
+    "files": [
+      "src/features/theme/theme-preference-control"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "reportFilters",
+    "files": [
+      "src/features/reports/period-filter"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": true,
+    "functionalChecks": [
+      "reportFilters: custom date parameters submit and reset targets the current month"
+    ],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "budgetHistory",
+    "files": [
+      "src/features/budgets/history-table"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  },
+  {
+    "name": "ownerProfile",
+    "files": [
+      "src/features/users/forms"
+    ],
+    "layoutPassed": true,
+    "functionalPassed": false,
+    "functionalChecks": [],
+    "result": "VERIFIED_COMPONENT"
+  }
+]

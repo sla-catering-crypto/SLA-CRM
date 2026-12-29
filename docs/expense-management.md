@@ -22,7 +22,7 @@ The browser preview uses `decimal.js`; the security-definer RPC independently re
 
 Supplier purchase date, expense incurred date, optional service date, and actual payment date are kept separately. A direct or shared event cost is matched in the month of completed session service. Unmatched costs remain pending. Worker-day wages continue to use the one existing Phase 4 wage expense and are allocated across linked eligible sessions without creating a duplicate wage.
 
-Shared costs across multiple bookings are intentionally not implemented; they remain flagged for Phase 10. Changes to posted purchase amounts use `expense_adjustments` history and a reason. Posted rows are not deleted.
+Shared costs across multiple bookings remain unavailable in the application read model. Phase 10 migration 021 prepares an owner-entered allocation RPC with immutable revision snapshots; it is not hosted and no allocation UI is available yet. Changes to posted purchase amounts use `expense_adjustments` history and a reason. Posted rows are not deleted.
 
 ## Bills
 

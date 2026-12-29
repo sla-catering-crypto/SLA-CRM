@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Breadcrumb, BreadcrumbItem, Column, Grid, InlineNotification, SkeletonText, Tag, Tile } from "@carbon/react";
+import { Breadcrumb, BreadcrumbItem, Column, Grid, InlineNotification, SkeletonText, Tag, Tile, Toggletip, ToggletipButton, ToggletipContent } from "@carbon/react";
+import { Information } from "@carbon/icons-react";
 import type { ReactNode } from "react";
 
 export interface PageHeaderProps {
@@ -33,10 +34,10 @@ export function PageContainer({ children, className = "" }: Readonly<{ children:
   return <Grid fullWidth className={`page-container ${className}`}>{children}</Grid>;
 }
 
-export function SummaryTile({ label, children, detail, icon }: Readonly<{ label: string; children: ReactNode; detail?: string; icon?: ReactNode }>) {
+export function SummaryTile({ label, children, detail, icon, definition }: Readonly<{ label: string; children: ReactNode; detail?: string; icon?: ReactNode; definition?: string }>) {
   return (
     <Tile className="summary-tile">
-      <div className="summary-tile__heading"><p className="summary-tile__label">{label}</p>{icon ? <span className="summary-tile__icon" aria-hidden="true">{icon}</span> : null}</div>
+      <div className="summary-tile__heading"><p className="summary-tile__label">{label}</p>{definition ? <Toggletip><ToggletipButton label={`${label} definition`}><Information size={16} /></ToggletipButton><ToggletipContent><p>{definition}</p></ToggletipContent></Toggletip> : icon ? <span className="summary-tile__icon" aria-hidden="true">{icon}</span> : null}</div>
       <div className="summary-tile__value">{children}</div>
       {detail ? <p className="summary-tile__detail">{detail}</p> : null}
     </Tile>
@@ -47,9 +48,10 @@ export function StatusTag({ label, type = "cool-gray" }: Readonly<{ label: strin
   return <Tag type={type}>{label}</Tag>;
 }
 
-export function EmptyState({ title, description, action }: Readonly<{ title: string; description: string; action?: ReactNode }>) {
+export function EmptyState({ title, description, action, icon }: Readonly<{ title: string; description: string; action?: ReactNode; icon?: ReactNode }>) {
   return (
     <div className="empty-state">
+      {icon ? <span className="empty-state__icon" aria-hidden="true">{icon}</span> : null}
       <h2>{title}</h2>
       <p>{description}</p>
       {action}

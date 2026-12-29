@@ -6,6 +6,7 @@ import { ResponsiveDataTable } from "@/components/responsive-data-table";
 import { requireOwner } from "@/lib/auth/owner";
 import { CustomerSearch } from "@/features/customers/customer-search";
 import { CustomerPagination } from "@/features/customers/customer-pagination";
+import { RecordActionsMenu } from "@/features/records/record-actions-menu";
 
 type CustomerSearchRow = {
   id: string;
@@ -24,7 +25,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 10000) : 1;
   const sort = params.sort === "recent" || params.sort === "code" ? params.sort : "name";
   const pageSize = 25;
-  const { supabase } = await requireOwner();
+  const { supabase, user } = await requireOwner();
   const { data, error } = await supabase.rpc("search_customers", { p_query: query, p_limit: pageSize, p_offset: (page - 1) * pageSize, p_sort: sort });
   const rows = (data ?? []) as CustomerSearchRow[];
   const total = Number(rows[0]?.total_count ?? 0);
@@ -37,6 +38,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       customer.customer_code,
       customer.mobile,
       <Link key={`${customer.id}-booking`} href={`/bookings/new?customer=${customer.id}`}>New booking</Link>,
+      <RecordActionsMenu key={`${customer.id}-record-actions`} entityType="customer" entityId={customer.id} label="customer" viewHref={`/customers/${customer.id}`} editHref={`/customers/${customer.id}/edit`} archiveEligible={false} userEmail={user.email ?? undefined} />,
     ],
   }));
 
@@ -48,7 +50,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       {total === 0 && !error ? <div className="empty-state"><h2>{query ? "No matching customers" : "No customers yet"}</h2><p>{query ? "Try a name, phone number or customer code." : "Add your first customer to create a catering booking."}</p><NewRecordButton href="/customers/new" label="New customer" /></div> : null}
       {total > 0 ? <>
         <p aria-live="polite">{total} customer{total === 1 ? "" : "s"}{query ? ` matching “${query}”` : ""}</p>
-        <ResponsiveDataTable label="Customers" headers={["Customer", "Customer code", "Mobile", "Quick action"]} rows={tableRows} priorityColumns={[0, 2]} />
+        <ResponsiveDataTable label="Customers" headers={["Customer", "Customer code", "Mobile", "Quick action", "Record actions"]} rows={tableRows} priorityColumns={[0, 2, 4]} recordType="customer" bulkActions={["archive", "remove"]} userEmail={user.email ?? undefined} />
         {maxPage > 1 ? <CustomerPagination page={page} pageSize={pageSize} total={total} query={query} sort={sort} /> : null}
       </> : null}
     </div>

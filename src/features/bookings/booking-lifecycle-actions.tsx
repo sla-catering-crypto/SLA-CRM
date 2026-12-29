@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, InlineNotification, Modal, Select, SelectItem, Tag, TextArea, TextInput } from "@carbon/react";
 import { calculateRefundDue } from "@/lib/money/booking";
+import { formatINR } from "@/lib/format/india";
 import type { ReceivingAccount } from "@/features/settings/policy-types";
 import { cancelBooking, completeBookingSession, reverseBookingMovement } from "./actions";
 
@@ -43,11 +44,12 @@ export function CancellationDialog({ bookingId, revision, netCollected, complete
     const values = { bookingId, revision, retainedCharge: retained, cancellationDate, reason, refundMethod, refundAccountId: refundAccount, refundDate, reference, notes };
     const fingerprint = JSON.stringify(values);
     if (request.current.fingerprint !== fingerprint) request.current = { key: crypto.randomUUID(), fingerprint };
-    const result = await cancelBooking(values, request.current.key);
-    setMessage(result.message);
-    setFailed(!result.ok);
-    setBusy(false);
-    if (result.ok) router.refresh();
+    try {
+      const result = await cancelBooking(values, request.current.key);
+      setMessage(result.message); setFailed(!result.ok);
+      if (result.ok) router.refresh();
+    } catch { setFailed(true); setMessage("Cancellation could not be confirmed. Your entries are retained; check booking history before retrying."); }
+    finally { setBusy(false); }
   };
 
   return <>
@@ -80,7 +82,7 @@ export function CancellationDialog({ bookingId, revision, netCollected, complete
   </>;
 }
 
-export function ReverseMovementDialog({ bookingId, movementId, transactionCode }: { bookingId: string; movementId: string; transactionCode: string }) {
+export function ReverseMovementDialog({ bookingId, movementId, transactionCode, amount }: { bookingId: string; movementId: string; transactionCode: string; amount: string }) {
   const router = useRouter();
   const request = useRef({ key: "", fingerprint: "" });
   const [open, setOpen] = useState(false);
@@ -94,17 +96,19 @@ export function ReverseMovementDialog({ bookingId, movementId, transactionCode }
     const values = { bookingId, movementId, date, reason };
     const fingerprint = JSON.stringify(values);
     if (request.current.fingerprint !== fingerprint) request.current = { key: crypto.randomUUID(), fingerprint };
-    const result = await reverseBookingMovement(values, request.current.key);
-    setMessage(result.message);
-    setFailed(!result.ok);
-    setBusy(false);
-    if (result.ok) router.refresh();
+    try {
+      const result = await reverseBookingMovement(values, request.current.key);
+      setMessage(result.message); setFailed(!result.ok);
+      if (result.ok) router.refresh();
+    } catch { setFailed(true); setMessage("Reversal could not be confirmed. Your entries are retained; check transaction history before retrying."); }
+    finally { setBusy(false); }
   };
   return <>
     <Button kind="ghost" size="sm" onClick={() => { setMessage(""); setOpen(true); }}>Reverse</Button>
     <Modal open={open} modalHeading={`Reverse ${transactionCode}`} modalLabel="Linked financial reversal" primaryButtonText={busy ? "Saving…" : "Record reversal"} primaryButtonDisabled={busy} onRequestClose={() => setOpen(false)} onRequestSubmit={() => void submit()}>
       {message ? <InlineNotification kind={failed ? "error" : "success"} lowContrast hideCloseButton title={failed ? "Reversal not recorded" : "Reversal recorded"} subtitle={message} /> : null}
-      <p>The original transaction remains unchanged. A linked reversal will be added with the actual reversal date.</p>
+      <p>The original transaction remains unchanged. A linked reversal for {formatINR(amount)} will offset its ledger effect on the selected date.</p>
+      <p><strong>Original movement:</strong> {transactionCode} · {formatINR(amount)}</p>
       <TextInput id={`reverse-date-${movementId}`} type="date" labelText="Reversal date" value={date} onChange={(event) => setDate(event.currentTarget.value)} />
       <TextArea id={`reverse-reason-${movementId}`} labelText="Reason" value={reason} onChange={(event) => setReason(event.currentTarget.value)} rows={3} />
     </Modal>
@@ -119,11 +123,12 @@ export function CompleteSessionButton({ bookingId, sessionId, revision, sessionN
   const [busy, setBusy] = useState(false);
   const submit = async () => {
     setBusy(true);
-    const result = await completeBookingSession({ bookingId, sessionId, revision }, crypto.randomUUID());
-    setMessage(result.message);
-    setFailed(!result.ok);
-    setBusy(false);
-    if (result.ok) { setOpen(false); router.refresh(); }
+    try {
+      const result = await completeBookingSession({ bookingId, sessionId, revision }, crypto.randomUUID());
+      setMessage(result.message); setFailed(!result.ok);
+      if (result.ok) { setOpen(false); router.refresh(); }
+    } catch { setFailed(true); setMessage("Session completion could not be confirmed. Check its status before retrying."); }
+    finally { setBusy(false); }
   };
   return <>
     <Button kind="tertiary" size="sm" onClick={() => setOpen(true)}>Complete session</Button>

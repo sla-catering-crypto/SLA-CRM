@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireOwner } from "@/lib/auth/owner";
+import { hasPermission, requireOwner } from "@/lib/auth/owner";
 import { formatINR } from "@/lib/format/india";
 import { calculateBookingAmounts } from "@/lib/money/booking";
 import { staffAssignmentsSchema } from "@/features/staff/staff-schema";
@@ -20,7 +20,7 @@ function safeDatabaseMessage(message: string, fallback: string): string {
   const known = [
     "booking changed or is no longer a draft", "customer name, reachable mobile and venue are required",
     "at least one meal session is required", "meal session pricing or menu is not valid under current policy",
-    "booking overlaps a confirmed event; resolve the schedule overlap before confirmation",
+    "booking overlaps a confirmed event; review and acknowledge the current schedule warning first",
     "percentage discount is disabled or invalid", "fixed discount is disabled", "discount exceeds the eligible subtotal",
     "advance does not meet current policy", "payment method, receiving account, date and time are required",
     "payment method must use its actual receiving account type", "payment method must use its actual active receiving account",
@@ -175,6 +175,20 @@ export async function saveBookingDraft(input: unknown, requestIdInput: unknown, 
   revalidatePath("/outside-vanta");
   revalidatePath(`/bookings/${data.booking_id}`);
   return { ok: true, bookingId: data.booking_id, bookingCode: data.booking_code, revision: data.revision, conflicts, message: conflicts.length ? `Draft saved with ${conflicts.length} overlap warning(s). No payment or financial posting was created.` : "Draft saved. No payment or financial posting was created." };
+}
+
+export async function acknowledgeBookingScheduleConflicts(bookingIdInput: unknown, reasonInput: unknown): Promise<{ ok: boolean; message: string }> {
+  const bookingId = z.string().uuid().safeParse(bookingIdInput);
+  const reason = z.string().trim().min(3).max(1000).safeParse(reasonInput);
+  if (!bookingId.success || !reason.success) return { ok: false, message: "Enter a short reason for acknowledging the schedule overlap." };
+  try {
+    const { supabase } = await requireOwner();
+    const { error } = await supabase.rpc("acknowledge_booking_schedule_conflicts", { p_booking_id: bookingId.data, p_reason: reason.data });
+    if (error) return { ok: false, message: error.message.includes("no current schedule overlap") ? "The overlap has changed. Save the latest draft and review the current warning." : "Schedule overlap could not be acknowledged. Check the Phase 7 migration." };
+    return { ok: true, message: "Current schedule overlap acknowledged. The booking may now be confirmed if its other validations pass." };
+  } catch {
+    return { ok: false, message: "Schedule overlap could not be acknowledged. Verify owner access and Phase 7 migration." };
+  }
 }
 
 export async function confirmBooking(
@@ -395,6 +409,9 @@ export async function reverseBookingMovement(input: unknown, requestIdInput: unk
   if (!parsed.success || !requestId.success) return { ok: false, message: "Reversal date and reason are required." };
   try {
     const { supabase } = await requireOwner();
+    if (!(await hasPermission(supabase, "financial.reverse"))) {
+      return { ok: false, message: "Super Admin financial reversal permission is required." };
+    }
     const requestHash = createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
     const { data, error } = await supabase.rpc("reverse_booking_movement", {
       p_movement_id: parsed.data.movementId,

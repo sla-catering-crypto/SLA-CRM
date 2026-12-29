@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { Select, SelectItem, TextInput } from "@carbon/react";
+import { Button, Select, SelectItem, TextInput } from "@carbon/react";
+import { FilterPanel } from "@/components/filter-panel";
 import { ResponsiveDataTable, type ResponsiveTableRow } from "@/components/responsive-data-table";
 import { StatusTag } from "@/components/page-layout";
 import { formatDate, formatINR } from "@/lib/format/india";
+import { RecordActionsMenu } from "@/features/records/record-actions-menu";
 
 export type OutsideVantaEventRow = {
   id: string;
@@ -22,7 +24,7 @@ export type OutsideVantaEventRow = {
   paymentStatus: "unpaid" | "partial" | "paid" | "unavailable";
 };
 
-export function OutsideVantaDirectory({ events }: { events: OutsideVantaEventRow[] }) {
+export function OutsideVantaDirectory({ events, userEmail }: { events: OutsideVantaEventRow[]; userEmail?: string }) {
   const [range, setRange] = React.useState({ from: "", to: "" });
   const [status, setStatus] = React.useState("all");
   const [payment, setPayment] = React.useState("all");
@@ -52,11 +54,11 @@ export function OutsideVantaDirectory({ events }: { events: OutsideVantaEventRow
       event.staffCost === null ? "Unavailable" : formatINR(event.staffCost),
       event.customerOutstanding === null ? "Unavailable" : formatINR(event.customerOutstanding),
       <StatusTag key={`${event.id}-status`} label={event.bookingStatus.replaceAll("_", " ")} type={event.bookingStatus === "completed" ? "green" : event.bookingStatus === "cancelled" ? "red" : event.bookingStatus === "draft" ? "warm-gray" : "blue"} />,
-      <div key={`${event.id}-actions`} className="outside-vanta-directory__actions"><Link href={`/outside-vanta/${event.id}`}>View</Link><Link href={`/outside-vanta/${event.id}/edit`}>Edit</Link></div>,
+      <RecordActionsMenu key={`${event.id}-actions`} entityType="outside_vanta" entityId={event.id} label="Outside Vanta event" viewHref={`/outside-vanta/${event.id}`} editHref={event.bookingStatus === "draft" ? `/outside-vanta/${event.id}/edit` : undefined} archiveEligible={event.bookingStatus === "completed" || event.bookingStatus === "cancelled"} userEmail={userEmail} />,
     ],
   }));
   return <section className="outside-vanta-directory" aria-label="Outside Vanta events">
-    <div className="outside-vanta-directory__filters">
+    <FilterPanel><div className="outside-vanta-directory__filters">
       <TextInput id="outside-date-from" type="date" labelText="From date" value={range.from} onChange={(event) => setRange({ ...range, from: event.currentTarget.value })} />
       <TextInput id="outside-date-to" type="date" labelText="To date" value={range.to} onChange={(event) => setRange({ ...range, to: event.currentTarget.value })} />
       <Select id="outside-status-filter" labelText="Event status" value={status} onChange={(event) => setStatus(event.currentTarget.value)}>
@@ -68,7 +70,8 @@ export function OutsideVantaDirectory({ events }: { events: OutsideVantaEventRow
       <Select id="outside-sort" labelText="Sort by" value={sort} onChange={(event) => setSort(event.currentTarget.value)}>
         <SelectItem value="date_asc" text="Event date: earliest" /><SelectItem value="date_desc" text="Event date: latest" /><SelectItem value="customer" text="Customer name" />
       </Select>
-    </div>
-    <ResponsiveDataTable label="Outside Vanta events" headers={["Event ID", "Customer", "Mobile", "Event date", "Location", "Staff count", "Customer charge", "Staff cost", "Customer outstanding", "Event status", "Actions"]} rows={rows} searchable pageSize={10} priorityColumns={[0, 1, 3]} monetaryColumns={[6, 7, 8]} />
+      <Button type="button" kind="tertiary" onClick={() => { setRange({ from: "", to: "" }); setStatus("all"); setPayment("all"); setSort("date_asc"); }}>Reset filters</Button>
+    </div></FilterPanel>
+    <ResponsiveDataTable label="Outside Vanta events" headers={["Event ID", "Customer", "Mobile", "Event date", "Location", "Staff count", "Customer charge", "Staff cost", "Customer outstanding", "Event status", "Actions"]} rows={rows} searchable pageSize={10} priorityColumns={[0, 1, 3, 10]} monetaryColumns={[6, 7, 8]} recordType="outside_vanta" bulkActions={["archive", "remove"]} userEmail={userEmail} />
   </section>;
 }

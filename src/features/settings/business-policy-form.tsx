@@ -29,7 +29,6 @@ export function BusinessPolicyForm({ policy }: { policy: BusinessPolicy }) {
 
   const submitPolicy = async () => {
     setBusy(true);
-    setConfirmOpen(false);
     const values = {
       gstRegistrationStatus: "unregistered",
       gstCollectionEnabled: false,
@@ -47,9 +46,9 @@ export function BusinessPolicyForm({ policy }: { policy: BusinessPolicy }) {
     };
     const fingerprint = JSON.stringify(values);
     if (policyRequest.current.fingerprint !== fingerprint) policyRequest.current = { key: crypto.randomUUID(), fingerprint };
-    const saved = await saveBusinessPolicy(values, policyRequest.current.key);
-    setResult(saved);
-    setBusy(false);
+    try { const saved = await saveBusinessPolicy(values, policyRequest.current.key); setResult(saved); if (saved.ok) setConfirmOpen(false); }
+    catch { setResult({ ok: false, message: "The policy change could not be confirmed. Your entries are retained; review the active policy before retrying." }); }
+    finally { setBusy(false); }
   };
 
   return <div className="business-policy-editor">
@@ -91,6 +90,7 @@ export function BusinessPolicyForm({ policy }: { policy: BusinessPolicy }) {
     <Button type="button" onClick={() => setConfirmOpen(true)} disabled={busy}>Review policy change</Button>
 
     <Modal open={confirmOpen} modalHeading="Confirm financial policy change" modalLabel="Business policy" primaryButtonText="Save policy version" primaryButtonDisabled={busy} secondaryButtonText="Review again" onRequestClose={() => setConfirmOpen(false)} onRequestSubmit={() => void submitPolicy()}>
+      {result && !result.ok ? <InlineNotification kind="error" lowContrast hideCloseButton title="Policy not saved" subtitle={result.message} /> : null}
       <p>This will append an immutable policy version effective {effectiveAt}. Confirmed bookings keep their saved policy snapshot.</p>
       <p>Percentage discounts apply to the full subtotal, including vehicle and additional charges.</p>
     </Modal>

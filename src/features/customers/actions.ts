@@ -60,3 +60,22 @@ export async function archiveCustomer(customerId: string, revision: number, requ
   revalidatePath(`/customers/${customerId}`);
   return { ok: true, message: "Customer archived." };
 }
+
+export async function restoreArchivedCustomer(customerId: string, revision: number, requestId: string): Promise<CustomerActionState> {
+  if (!z.string().uuid().safeParse(customerId).success || !z.number().int().positive().safeParse(revision).success || !requestIdSchema.safeParse(requestId).success) {
+    return { ok: false, message: "Customer restore request is invalid." };
+  }
+  const { supabase } = await requireOwner();
+  const requestHash = createHash("sha256").update(JSON.stringify({ customerId, revision })).digest("hex");
+  const { error } = await supabase.rpc("restore_archived_customer", {
+    p_customer_id: customerId,
+    p_expected_revision: revision,
+    p_request_key: requestId,
+    p_request_hash: requestHash,
+  });
+  if (error) return { ok: false, message: error.code === "PGRST202" ? "Customer recovery is unavailable until the Phase 10 database migration is installed." : "Customer could not be restored. Reload the recycle bin if another change was made." };
+  revalidatePath("/customers");
+  revalidatePath("/settings/recycle-bin");
+  revalidatePath(`/customers/${customerId}`);
+  return { ok: true, customerId, message: "Customer restored. Booking and payment history was preserved." };
+}

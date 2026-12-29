@@ -1,13 +1,16 @@
 import Decimal from "decimal.js";
+import { headers } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { recordServerPerformance } from "@/lib/performance/supabase-fetch";
 
 type Row = Record<string, unknown>;
 const dec = (value: unknown) => new Decimal(typeof value === "string" || typeof value === "number" ? value : 0);
 const sum = (values: Decimal[]) => values.reduce((total, value) => total.plus(value), new Decimal(0));
 type PageResult = { data: Row[] | null; error: { message: string } | null };
-async function readAllRows(fetchPage: (from: number, to: number) => Promise<PageResult>): Promise<PageResult> {
+async function readAllRows(fetchPage: (from: number, to: number) => Promise<PageResult>, onRequest?: () => void): Promise<PageResult> {
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
+    onRequest?.();
     const result = await fetchPage(from, from + 999);
     if (result.error) return { data: null, error: result.error };
     const page = result.data ?? [];
@@ -30,39 +33,46 @@ export type FinanceSnapshot = {
 };
 
 export async function loadFinanceSnapshot(supabase: SupabaseClient, start: string, end: string): Promise<FinanceSnapshot> {
+  const startedAt = performance.now();
+  const correlationId = (await headers()).get("x-sla-request-id") ?? undefined;
+  let databaseRequests = 1;
+  const countRequest = () => { databaseRequests += 1; };
   const [accountResult, movementResult, expenseResult, bookingResult, sessionResult, allocationResult, reconciliationResult, attachmentsResult] = await Promise.all([
     supabase.rpc("get_payment_accounts"),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("money_movements").select("id,transaction_code,booking_id,account_id,movement_type,amount,payment_method,transaction_date,transaction_time,reference_number,original_transaction_id,expense_id,supplier_id,counterparty_name,created_by,transfer_group_id").lte("transaction_date", end).order("transaction_date", { ascending: false }).order("id", { ascending: false }).range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("expenses").select("id,expense_code,booking_id,source_type,source_id,supplier_id,supplier_name_snapshot,category,category_id,incurred_date,purchase_date,service_date,amount,status,expense_classification,due_date,bill_number,bill_missing_reason,description").eq("status", "incurred").lte("incurred_date", end).order("incurred_date", { ascending: false }).order("id", { ascending: false }).range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("bookings").select("id,booking_code,booking_type,booking_status,pricing_snapshot").in("booking_status", ["confirmed", "in_progress", "completed", "cancelled"]).order("id").range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("booking_sessions").select("id,booking_id,starts_at,session_status,pricing_mode,billable_plates,plate_rate,fixed_fee").lte("starts_at", `${end}T23:59:59+05:30`).order("starts_at").order("id").range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("expense_allocations").select("id,expense_id,booking_id,booking_session_id,allocation_type,amount,allocation_basis").order("id").range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("account_reconciliations").select("id,reconciliation_code,account_id,as_of_date,system_balance,actual_balance,difference,notes,reconciled_at").lte("as_of_date", end).order("as_of_date", { ascending: false }).order("id", { ascending: false }).range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
     readAllRows(async (from, to) => {
       const { data, error } = await supabase.from("expense_attachments").select("id,expense_id").order("id").range(from, to);
       return { data: data as Row[] | null, error: error ? { message: error.message } : null };
-    }),
+    }, countRequest),
   ]);
   const errors = [accountResult.error, movementResult.error, expenseResult.error, bookingResult.error, sessionResult.error, allocationResult.error, reconciliationResult.error, attachmentsResult.error];
-  if (errors.some(Boolean)) return emptySnapshot("Hosted finance records or policies could not be read. Verify Phase 5 installation and owner RLS access.");
+  if (errors.some(Boolean)) {
+    recordServerPerformance("finance_snapshot", startedAt, { database_requests: databaseRequests }, correlationId);
+    return emptySnapshot("Hosted finance records or policies could not be read. Verify Phase 5 installation and owner RLS access.");
+  }
   const parsed = accountResult.data as { accounts?: Row[] } | null;
   const accounts = (parsed?.accounts ?? []).filter((account) => account.active === true).map((account) => ({
     id: String(account.id), name: String(account.account_name), type: String(account.account_type), balance: String(account.current_balance ?? "0.00"),
@@ -175,6 +185,7 @@ export async function loadFinanceSnapshot(supabase: SupabaseClient, start: strin
   }));
   const result = earned.minus(matchedDirect).minus(overhead);
   const provisional = true;
+  recordServerPerformance("finance_snapshot", startedAt, { database_requests: databaseRequests }, correlationId);
   return {
     available: true, message: "", openingFunds: openingFunds.toFixed(2), closingFunds: closingFunds.toFixed(2), earnedRevenue: earned.toFixed(2),
     collections: collections.toFixed(2), refunds: refunds.toFixed(2), ownerContributions: ownerContributions.toFixed(2), ownerWithdrawals: ownerWithdrawals.toFixed(2), incurredExpenses: incurred.toFixed(2), expensesPaid: expensePaid.toFixed(2),

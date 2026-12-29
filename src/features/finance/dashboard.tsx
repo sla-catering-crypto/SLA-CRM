@@ -5,6 +5,7 @@ import { ResponsiveDataTable, type ResponsiveTableRow } from "@/components/respo
 import { formatDate, formatINR } from "@/lib/format/india";
 import { requireOwner } from "@/lib/auth/owner";
 import { loadFinanceSnapshot } from "./read-model";
+import { FinancePeriodFilter } from "./finance-period-filter";
 
 function currentYearMonth() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).formatToParts(new Date());
@@ -42,17 +43,13 @@ export async function FinanceDashboard({ title = "Finance", current = "Finance",
     cells: [<Link key={`move-${movement.id}`} href={`/finance/transactions/${movement.id}`}>{String(movement.transaction_code ?? "Transaction")}</Link>, formatDate(String(movement.transaction_date)), String(movement.movement_type).replaceAll("_", " "), String(movement.counterparty_name || movement.reference_number || "—"), formatINR(String(movement.amount)), String(movement.payment_method ?? "—")] }));
   const purchaseRows: ResponsiveTableRow[] = snapshot.expenses.map((expense) => ({ id: String(expense.id), searchText: `${expense.expense_code} ${expense.supplier_name_snapshot} ${expense.description} ${expense.category}`,
     cells: [<Link key={`expense-${expense.id}`} href={`/finance/expenses/${expense.id}`}>{String(expense.expense_code)}</Link>, formatDate(String(expense.purchase_date ?? expense.incurred_date)), String(expense.supplier_name_snapshot || "Miscellaneous purchase"), String(expense.description || expense.category), formatINR(String(expense.amount)), String(expense.expense_classification).replaceAll("_", " ")] }));
-  const activeYear = year;
   return <PageContainer className="finance-page"><div className="booking-page__column">
     <PageHeader title={title} current={current} description="Authorized ledger values, incurred costs and outstanding balances for the selected reporting month." actions={<Link href="/finance/expenses/new" className="cds--btn cds--btn--primary">Add expense</Link>} />
     {readiness?.phase5_enabled !== true ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Financial posting is locked" subtitle="Phase 5 posting stays unavailable until Phase 3.14 and Phase 4 owner acceptance pass. The database enforces this gate." /> : null}
-    <div className="finance-month-toolbar"><strong>{monthLabel}</strong><div className="finance-period-controls"><nav aria-label="Report month"><Link href={`?month=${previousMonth.month}&year=${previousMonth.year}`}>Previous month</Link><Link href={`?month=${nextMonth.month}&year=${nextMonth.year}`}>Next month</Link></nav><form method="get" action={current === "Monthly Summary" ? "/finance/monthly-summary" : "/finance"}>
-      <label htmlFor="finance-month">Month</label><select id="finance-month" className="cds--select-input" name="month" defaultValue={String(month)}>{Array.from({ length: 12 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "Asia/Kolkata" }).format(new Date(Date.UTC(2026, value - 1, 1)))}</option>)}</select>
-      <label htmlFor="finance-year">Year</label><select id="finance-year" className="cds--select-input" name="year" defaultValue={String(year)}>{[activeYear - 3, activeYear - 2, activeYear - 1, activeYear, activeYear + 1].map((value) => <option key={value} value={value}>{value}</option>)}</select>
-      <label htmlFor="finance-from">Custom from</label><input className="cds--text-input" id="finance-from" name="from" type="date" defaultValue={customRange ? start : ""} />
-      <label htmlFor="finance-to">Custom to</label><input className="cds--text-input" id="finance-to" name="to" type="date" defaultValue={customRange ? end : ""} />
-      <button className="cds--btn cds--btn--secondary" type="submit">Show period</button>
-    </form></div></div>
+    <FinancePeriodFilter label={monthLabel} year={year} month={month}
+      from={customRange ? start : ""} to={customRange ? end : ""}
+      action={current === "Monthly Summary" ? "/finance/monthly-summary" : "/finance"}
+      previousMonth={previousMonth} nextMonth={nextMonth} />
     {!snapshot.available ? <InlineNotification kind="error" lowContrast hideCloseButton title="Finance data is unavailable" subtitle={snapshot.message} /> : <>
       {snapshot.provisional ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Provisional operating result" subtitle="Session revenue excludes booking-level charges and discounts until their approved session allocation is implemented. Pending and unallocated costs remain visible." /> : null}
       <section className="summary-grid" aria-label="Monthly financial totals">

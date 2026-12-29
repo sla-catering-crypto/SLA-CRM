@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSameOriginRequest, readBoundedFormData } from "@/lib/security/request-boundaries";
 
 export const runtime = "nodejs";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -14,6 +15,7 @@ function detectedType(bytes: Uint8Array): { mime: string; extension: string } | 
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ ok: false, message: "This upload must come from the SLA CRM application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return NextResponse.json({ ok: false, message: "Sign in to upload a bill." }, { status: 401 });
@@ -22,15 +24,22 @@ export async function POST(request: Request) {
   if (profileError || !profile?.active || profile.role_code !== "super_admin" || assuranceError || assurance?.currentLevel !== "aal2") {
     return NextResponse.json({ ok: false, message: "An active Super Admin MFA session is required." }, { status: 403 });
   }
-  let form: FormData;
-  try { form = await request.formData(); } catch { return NextResponse.json({ ok: false, message: "Choose a valid bill file." }, { status: 400 }); }
-  const file = form.get("file");
-  const expenseId = form.get("expenseId");
-  const replaceId = form.get("replaceId");
+  const form = await readBoundedFormData(request, MAX_FILE_SIZE + 64 * 1024);
+  if (!form.ok) return NextResponse.json({ ok: false, message: form.reason === "too_large" ? "Each bill must be no larger than 10 MB." : "Choose a valid bill file." }, { status: form.reason === "too_large" ? 413 : 400, headers: { "Cache-Control": "no-store" } });
+  const file = form.value.get("file");
+  const expenseId = form.value.get("expenseId");
+  const replaceId = form.value.get("replaceId");
   if (!(file instanceof File) || typeof expenseId !== "string" || !/^[0-9a-f-]{36}$/i.test(expenseId)) {
     return NextResponse.json({ ok: false, message: "Choose a bill and an existing expense." }, { status: 400 });
   }
   if (file.size < 1 || file.size > MAX_FILE_SIZE) return NextResponse.json({ ok: false, message: "Each bill must be between one byte and 10 MB." }, { status: 413 });
+  if (typeof replaceId === "string" && replaceId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(replaceId)) {
+    return NextResponse.json({ ok: false, message: "Choose a valid existing bill revision to replace." }, { status: 400 });
+  }
+  if (typeof replaceId === "string" && replaceId) {
+    const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", { p_permission_code: "attachments.replace" });
+    if (permissionError || allowed !== true) return NextResponse.json({ ok: false, message: "Super Admin attachment replacement permission is required." }, { status: 403 });
+  }
   const { data: existing, error: expenseError } = await supabase.from("expenses").select("id").eq("id", expenseId).maybeSingle();
   if (expenseError || !existing) return NextResponse.json({ ok: false, message: "The expense is unavailable." }, { status: 404 });
   const { count, error: countError } = await supabase.from("expense_attachments").select("id", { count: "exact", head: true }).eq("expense_id", expenseId);
@@ -54,5 +63,5 @@ export async function POST(request: Request) {
     await supabase.storage.from("sla-private-bills").remove([path]);
     return NextResponse.json({ ok: false, message: error?.message?.includes("locked") ? "Bill uploads are locked until hosted Phase 3.14 and Phase 4 acceptance pass." : "The bill could not be attached to this expense." }, { status: 409 });
   }
-  return NextResponse.json({ ok: true, path, attachmentId: data.attachment_id, sha256 });
+  return NextResponse.json({ ok: true, path, attachmentId: data.attachment_id, sha256 }, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }

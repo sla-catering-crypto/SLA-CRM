@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   testIgnore: hasIsolatedOwnerState ? [] : ["**/phase-1.spec.ts", "**/phase-1.10.spec.ts"],
   fullyParallel: true,
-  reporter: "list",
+  reporter: [["list"], ["json", { outputFile: process.env.E2E_AUDIT_REPORT ?? ".ui-audit/e2e-results.json" }]],
   workers: process.env.CI ? 2 : 1,
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure", ...(hasIsolatedOwnerState ? { storageState: ownerState } : {}) },
   projects: [
@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
   ],
   webServer: {
-    command: "node ./node_modules/next/dist/bin/next dev --webpack",
+    command: "node ./node_modules/next/dist/bin/next dev --turbo",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

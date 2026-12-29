@@ -1,2 +1,5 @@
 [functions.cleanup-payment-artifacts]
 verify_jwt = false
+
+[functions.phase8-notification-worker]
+verify_jwt = false

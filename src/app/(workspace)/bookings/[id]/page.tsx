@@ -6,17 +6,19 @@ import { PageLinkButton } from "@/components/page-link-button";
 import { CancellationDialog, CompleteSessionButton, ReverseMovementDialog } from "@/features/bookings/booking-lifecycle-actions";
 import { RecordPaymentDialog } from "@/features/bookings/record-payment-dialog";
 import { AdjustStaffWageDialog, ConfirmWageIncurredButton, StaffPaymentDialog, StaffPaymentHistory } from "@/features/staff/staff-payment-dialog";
+import { DocumentActionButton } from "@/features/documents/document-actions";
 import { parseBusinessPolicyStatus, receivingAccountSchema, upiPaymentAccountSchema } from "@/features/settings/policy-types";
 import { paymentAccountListSchema } from "@/features/settings/payment-account-schema";
 import { requireOwner } from "@/lib/auth/owner";
 import { formatDate, formatINR, formatTime } from "@/lib/format/india";
 import { calculateBookingAmounts, calculateCustomerBalance, calculateNetCollections } from "@/lib/money/booking";
 import { calculateWageBalances, summarizeWages } from "@/lib/money/staff-wages";
+import { RecordActionsMenu } from "@/features/records/record-actions-menu";
 
 export default async function BookingDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ confirmed?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase } = await requireOwner();
+  const { supabase, user } = await requireOwner();
   const [{ data: booking }, { data: rawPolicyStatus, error: policyError }, { data: rawPaymentAccounts, error: accountError }, phase4ReadinessResult] = await Promise.all([
     supabase.from("bookings").select("id, booking_code, customer_id, booking_type, function_type, default_venue, location_url, vehicle_charge, additional_charges, discount, pricing_snapshot, booking_status, notes, revision, customers(id, full_name, mobile, normalized_mobile, address)").eq("id", id).maybeSingle(),
     supabase.rpc("get_business_policy_status"),
@@ -98,8 +100,11 @@ export default async function BookingDetailPage({ params, searchParams }: { para
     <PageHeader title={booking.booking_code} current="Booking details" description={`${booking.function_type} · ${booking.default_venue}`} actions={<>
       {booking.booking_status === "draft" ? <PageLinkButton kind="tertiary" href={`/bookings/${booking.id}/edit`} label="Edit draft" /> : null}
       {booking.booking_status === "draft" ? <PageLinkButton kind="secondary" href={`/bookings/${booking.id}/edit`} label="Confirm booking" /> : null}
+      {customer && displaySessions.length ? <DocumentActionButton documentType="quotation" bookingId={booking.id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: displaySessions.length > 1 ? `${formatDate(displaySessions[0].starts_at)} – ${formatDate(displaySessions[displaySessions.length - 1].starts_at)}` : formatDate(displaySessions[0].starts_at), venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(balance.outstanding) }} /> : null}
+      {customer && ["confirmed", "in_progress", "completed"].includes(booking.booking_status) ? <DocumentActionButton documentType="confirmation" bookingId={booking.id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: displaySessions.length > 1 ? `${formatDate(displaySessions[0].starts_at)} – ${formatDate(displaySessions[displaySessions.length - 1].starts_at)}` : displaySessions[0] ? formatDate(displaySessions[0].starts_at) : "See session schedule", venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(balance.outstanding) }} /> : null}
       {policy && ["confirmed", "in_progress", "completed"].includes(booking.booking_status) ? <RecordPaymentDialog bookingId={booking.id} accounts={accounts} upiAccounts={upiAccounts} allowedMethods={policy.allowed_payment_methods} /> : null}
       {policy && ["confirmed", "in_progress"].includes(booking.booking_status) ? <CancellationDialog bookingId={booking.id} revision={booking.revision} netCollected={netCollected} completedSessionCharges={completedSessionCharges} accounts={accounts} allowedMethods={policy.allowed_payment_methods} /> : null}
+      <RecordActionsMenu entityType="booking" entityId={booking.id} label="booking" viewHref={`/bookings/${booking.id}`} editHref={booking.booking_status === "draft" ? `/bookings/${booking.id}/edit` : undefined} archiveEligible={booking.booking_status === "completed" || booking.booking_status === "cancelled"} userEmail={user.email ?? undefined} />
     </>} />
     <Tag type={booking.booking_status === "completed" ? "green" : booking.booking_status === "cancelled" ? "red" : booking.booking_status === "draft" ? "warm-gray" : "blue"}>{booking.booking_status.replaceAll("_", " ")}</Tag>
     {!policy && booking.booking_status !== "draft" ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Business policy needs attention" subtitle={policyError ? "Policy status could not be checked. Open Settings → Business Policies." : policyStatus?.missing_configuration.join("; ") || "Verify the active business policy before posting payments."} /> : null}
@@ -111,7 +116,7 @@ export default async function BookingDetailPage({ params, searchParams }: { para
       {booking.location_url ? <p><a href={booking.location_url} target="_blank" rel="noreferrer">Open event location</a></p> : null}
     </section> : <section className="form-section"><div className="form-section__heading"><h2>Incomplete draft</h2></div><p>Customer and/or meal details are not complete yet. Continue editing to finish this draft.</p></section>}
     <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Meal sessions</h2></div>
-      {displaySessions.map((session) => <article className="booking-session" key={session.id}>
+      {displaySessions.map((session) => <article className="booking-session" id={`session-${session.id}`} key={session.id}>
         <div className="booking-session__detail-heading"><h3>{session.session_name} <span>· {session.meal_type.replaceAll("_", " ")}</span></h3>{session.session_status === "completed" ? <Tag type="green">Completed</Tag> : session.session_status === "cancelled" ? <Tag type="red">Cancelled</Tag> : <Tag type="blue">Scheduled</Tag>}</div>
         <p>{formatDate(session.starts_at)} · {formatTime(session.starts_at)} – {formatTime(session.ends_at)} IST</p>
         <p>Expected {session.expected_plates} · Billable {session.billable_plates} · Served {session.served_plates}</p>
@@ -119,9 +124,10 @@ export default async function BookingDetailPage({ params, searchParams }: { para
         {policy && ["confirmed", "in_progress"].includes(booking.booking_status) && session.session_status === "scheduled" ? <CompleteSessionButton bookingId={booking.id} sessionId={session.id} revision={session.revision} sessionName={session.session_name} /> : null}
         <p>Menu{session.menu_pending ? " pending" : ""}:</p>
         {allMenu?.filter((item) => item.booking_session_id === session.id).length ? <ul>{allMenu?.filter((item) => item.booking_session_id === session.id).map((item) => <li key={item.id}>{item.dish_name} · {item.food_type.replaceAll("_", " ")}</li>)}</ul> : <p>No menu items recorded.</p>}
+        <RecordActionsMenu entityType="meal_session" entityId={session.id} label="meal session" viewHref={`/bookings/${booking.id}`} archiveEligible={session.session_status === "completed" || session.session_status === "cancelled"} userEmail={user.email ?? undefined} />
       </article>)}
     </section>
-    {phase4SchemaAvailable ? <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Daily staff and wages</h2><Link href="/outside-vanta/staff-payments">Staff payment register</Link></div>
+    {phase4SchemaAvailable ? <section className="dashboard-section" id="staff"><div className="dashboard-section__heading"><h2>Daily staff and wages</h2><Link href="/outside-vanta/staff-payments">Staff payment register</Link></div>
       {!phase4Ready ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Wage posting is locked" subtitle="Phase 3.14 hosted acceptance and the Phase 4 posting gate are still pending. Saved staff data remains visible; expenses and settlements cannot be posted." /> : null}
       {staffDataUnavailable ? <InlineNotification kind="error" lowContrast hideCloseButton title="Staff data could not be verified" subtitle="The staff rows, expense links or payment ledger could not be read. Balances are hidden until owner access and Phase 4 migration state are checked." /> : staffRows.length ? <>
         <p>Agreed wages {formatINR(staffWageSummary.agreed)} · Incurred wages {formatINR(staffWageSummary.incurred)} · Paid {formatINR(staffWageSummary.paid)} · Pending {formatINR(staffWageSummary.pending)}</p>
@@ -130,7 +136,7 @@ export default async function BookingDetailPage({ params, searchParams }: { para
           const linkedSessionIds = (staffLinksResult?.data ?? []).filter((link) => link.staff_assignment_id === assignment.id).map((link) => link.booking_session_id);
           const history = (staffMovements ?? []).filter((movement) => staffExpenseById.get(movement.expense_id ?? "")?.source_id === assignment.id);
           return <article className="staff-assignment-row" key={assignment.id}>
-            <div className="staff-assignment-row__heading"><h3>{assignment.worker_name} · {assignment.worker_role}</h3><Tag type={assignment.assignment_status === "work_confirmed" ? "green" : assignment.assignment_status === "cancelled" ? "red" : "warm-gray"}>{assignment.assignment_status.replaceAll("_", " ")}</Tag></div>
+            <div className="staff-assignment-row__heading"><h3>{assignment.worker_name} · {assignment.worker_role}</h3><Tag type={assignment.assignment_status === "work_confirmed" ? "green" : assignment.assignment_status === "cancelled" ? "red" : "warm-gray"}>{assignment.assignment_status.replaceAll("_", " ")}</Tag><RecordActionsMenu entityType="staff_assignment" entityId={assignment.id} label="staff assignment" viewHref={`/bookings/${booking.id}`} userEmail={user.email ?? undefined} /></div>
             <p>{formatDate(assignment.work_date)} · Agreed {formatINR(assignment.agreed_salary)} · Paid {formatINR(wage?.paid ?? "0.00")} · Pending {formatINR(wage?.pending ?? assignment.agreed_salary)}</p>
             {linkedSessionIds.length ? <p>Assigned to {displaySessions.filter((session) => linkedSessionIds.includes(session.id)).map((session) => session.session_name).join(", ")}</p> : null}
             {assignment.assignment_status === "planned" ? <ConfirmWageIncurredButton assignmentId={assignment.id} enabled={phase4Ready} /> : null}
@@ -149,9 +155,10 @@ export default async function BookingDetailPage({ params, searchParams }: { para
       </dl>
       <p className="booking-financial-summary__tax">{policy ? "GST is not collected under the current business policy." : "Financial figures are based on the saved pre-tax snapshot."}</p>
     </section>
-    <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Payment history</h2></div>{(payments ?? []).length ? <ul>{payments?.map((payment) => <li key={payment.id}>
+    <section className="dashboard-section" id="payments"><div className="dashboard-section__heading"><h2>Payment history</h2></div>{(payments ?? []).length ? <ul>{payments?.map((payment) => <li key={payment.id}>
       {payment.transaction_code} · {formatDate(payment.transaction_date)} · {formatINR(payment.amount)} · {payment.payment_method.replaceAll("_", " ")} · {payment.movement_type.replaceAll("_", " ")}
-      {policy && payment.movement_type !== "reversal" && !reversedTransactions.has(payment.id) ? <ReverseMovementDialog bookingId={booking.id} movementId={payment.id} transactionCode={payment.transaction_code} /> : null}
+      {customer && ["customer_advance", "customer_payment", "refund"].includes(payment.movement_type) ? <> · <DocumentActionButton documentType="receipt" bookingId={booking.id} transactionId={payment.id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: displaySessions[0] ? formatDate(displaySessions[0].starts_at) : "See session schedule", venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(balance.outstanding), amount: formatINR(payment.amount) }} label={payment.movement_type === "refund" ? "Generate refund receipt" : "Generate receipt"} /></> : null}
+      {policy && payment.movement_type !== "reversal" && !reversedTransactions.has(payment.id) ? <ReverseMovementDialog bookingId={booking.id} movementId={payment.id} transactionCode={payment.transaction_code} amount={payment.amount} /> : null}
     </li>)}</ul> : <p>No posted payments. A draft save never creates a payment transaction.</p>}</section>
     <section className="form-section"><div className="form-section__heading"><h2>Status history</h2></div>{(history ?? []).length ? <ol>{history?.map((item, index) => <li key={`${item.created_at}-${index}`}>{item.previous_status ?? "New"} → {item.new_status} · {formatDate(item.created_at)}{item.reason ? ` · ${item.reason}` : ""}</li>)}</ol> : <p>No status changes recorded.</p>}</section>
     {booking.booking_status === "completed" ? <p>Session completion is recorded. Earned revenue reporting still follows the documented session allocation policy gate.</p> : null}

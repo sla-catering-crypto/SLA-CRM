@@ -48,3 +48,7 @@ export function formatTime(value: string | Date): string {
     hour12: true,
   }).format(date);
 }
+
+export function formatDateTime(value: string | Date): string {
+  return `${formatDate(value)} ${formatTime(value)}`;
+}

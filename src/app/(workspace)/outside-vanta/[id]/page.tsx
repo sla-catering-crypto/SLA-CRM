@@ -8,17 +8,19 @@ import { RecordPaymentDialog } from "@/features/bookings/record-payment-dialog";
 import { CancellationDialog, CompleteSessionButton } from "@/features/bookings/booking-lifecycle-actions";
 import { AdjustStaffWageDialog, ConfirmWageIncurredButton, StaffPaymentDialog, StaffPaymentHistory } from "@/features/staff/staff-payment-dialog";
 import { EventFinancialSummary } from "@/features/outside-vanta/event-financial-summary";
+import { DocumentActionButton } from "@/features/documents/document-actions";
 import { parseBusinessPolicyStatus, receivingAccountSchema, upiPaymentAccountSchema } from "@/features/settings/policy-types";
 import { paymentAccountListSchema } from "@/features/settings/payment-account-schema";
 import { requireOwner } from "@/lib/auth/owner";
 import { formatDate, formatINR, formatTime } from "@/lib/format/india";
+import { RecordActionsMenu } from "@/features/records/record-actions-menu";
 import { calculateBookingAmounts, calculateCustomerBalance, calculateNetCollections } from "@/lib/money/booking";
 import { calculateWageBalances, summarizeWages } from "@/lib/money/staff-wages";
 
 export default async function OutsideVantaDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ confirmed?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase } = await requireOwner();
+  const { supabase, user } = await requireOwner();
   const [{ data: booking }, { data: rawPolicy, error: policyError }, { data: rawAccounts, error: accountsError }, readinessResult] = await Promise.all([
     supabase.from("bookings").select("id, booking_code, customer_id, booking_type, function_type, default_venue, location_url, vehicle_charge, additional_charges, discount, pricing_snapshot, booking_status, notes, revision, customers(id, full_name, mobile, normalized_mobile, address)").eq("id", id).maybeSingle(),
     supabase.rpc("get_business_policy_status"),
@@ -90,8 +92,11 @@ export default async function OutsideVantaDetailPage({ params, searchParams }: {
     <PageHeader title={booking.booking_code} current="Outside Vanta details" description={`${booking.function_type} · ${booking.default_venue}`} actions={<>
       {booking.booking_status === "draft" ? <PageLinkButton kind="tertiary" href={`/outside-vanta/${id}/edit`} label="Edit draft" /> : null}
       {booking.booking_status === "draft" ? <PageLinkButton kind="secondary" href={`/outside-vanta/${id}/edit`} label="Confirm event" /> : null}
+      {customer && eventSessions.length ? <DocumentActionButton documentType="quotation" bookingId={id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: eventSessions.length > 1 ? `${formatDate(eventSessions[0].starts_at)} – ${formatDate(eventSessions[eventSessions.length - 1].starts_at)}` : formatDate(eventSessions[0].starts_at), venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(customerBalance.outstanding) }} /> : null}
+      {customer && ["confirmed", "in_progress", "completed"].includes(booking.booking_status) ? <DocumentActionButton documentType="confirmation" bookingId={id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: eventSessions.length > 1 ? `${formatDate(eventSessions[0].starts_at)} – ${formatDate(eventSessions[eventSessions.length - 1].starts_at)}` : eventSessions[0] ? formatDate(eventSessions[0].starts_at) : "See session schedule", venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(customerBalance.outstanding) }} /> : null}
       {phase4Ready && policy && ["confirmed", "in_progress", "completed"].includes(booking.booking_status) ? <RecordPaymentDialog bookingId={id} accounts={accounts} upiAccounts={upiAccounts} allowedMethods={policy.allowed_payment_methods} /> : null}
       {phase4Ready && policy && ["confirmed", "in_progress"].includes(booking.booking_status) ? <CancellationDialog bookingId={id} revision={booking.revision} netCollected={netCollected} completedSessionCharges={completedCharges} accounts={accounts} allowedMethods={policy.allowed_payment_methods} /> : null}
+      <RecordActionsMenu entityType="outside_vanta" entityId={id} label="Outside Vanta event" viewHref={`/outside-vanta/${id}`} editHref={booking.booking_status === "draft" ? `/outside-vanta/${id}/edit` : undefined} archiveEligible={booking.booking_status === "completed" || booking.booking_status === "cancelled"} userEmail={user.email ?? undefined} />
     </>} />
     <Tag type={booking.booking_status === "completed" ? "green" : booking.booking_status === "cancelled" ? "red" : booking.booking_status === "draft" ? "warm-gray" : "blue"}>{booking.booking_status.replaceAll("_", " ")}</Tag>
     {query.confirmed ? <InlineNotification kind="success" lowContrast hideCloseButton title="Outside Vanta event confirmed" subtitle={`${booking.booking_code} is saved in the shared booking system.`} /> : null}
@@ -107,16 +112,17 @@ export default async function OutsideVantaDetailPage({ params, searchParams }: {
       {booking.notes ? <p>Notes: {booking.notes}</p> : null}
     </section>
     <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Meal sessions</h2></div>
-      {eventSessions.length ? eventSessions.map((session) => <article className="booking-session" key={session.id}>
+      {eventSessions.length ? eventSessions.map((session) => <article className="booking-session" id={`session-${session.id}`} key={session.id}>
         <div className="booking-session__detail-heading"><h3>{session.session_name} · {session.meal_type.replaceAll("_", " ")}</h3><Tag type={session.session_status === "completed" ? "green" : session.session_status === "cancelled" ? "red" : "blue"}>{session.session_status}</Tag></div>
         <p>{formatDate(session.starts_at)} · {formatTime(session.starts_at)}–{formatTime(session.ends_at)} IST</p>
         <p>Expected {session.expected_plates} · Billable {session.billable_plates} · Served {session.served_plates}</p>
         <p>{session.pricing_mode === "per_plate" ? `${formatINR(String(session.plate_rate))} per plate` : `Fixed fee ${formatINR(String(session.fixed_fee))}`}</p>
         {phase4Ready && policy && ["confirmed", "in_progress"].includes(booking.booking_status) && session.session_status === "scheduled" ? <CompleteSessionButton bookingId={id} sessionId={session.id} revision={session.revision} sessionName={session.session_name} /> : null}
         <p>Menu{session.menu_pending ? " pending" : ""}</p>{(menuRows ?? []).filter((menu) => menu.booking_session_id === session.id).length ? <ul>{(menuRows ?? []).filter((menu) => menu.booking_session_id === session.id).map((menu, index) => <li key={`${session.id}-${index}`}>{menu.dish_name} · {menu.food_type.replaceAll("_", " ")}</li>)}</ul> : <p>No menu rows.</p>}
+        <RecordActionsMenu entityType="meal_session" entityId={session.id} label="meal session" viewHref={`/outside-vanta/${id}`} archiveEligible={session.session_status === "completed" || session.session_status === "cancelled"} userEmail={user.email ?? undefined} />
       </article>) : <p>Meal session details are unavailable.</p>}
     </section>
-    <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Daily staff</h2><Link href="/outside-vanta/staff-payments">Staff payment register</Link></div>
+    <section className="dashboard-section" id="staff"><div className="dashboard-section__heading"><h2>Daily staff</h2><Link href="/outside-vanta/staff-payments">Staff payment register</Link></div>
       {staffRows.length ? staffRows.map((assignment) => {
         const wage = wageById.get(assignment.id);
         const assignedSessionIds = (staffLinks ?? []).filter((staffLink) => staffLink.staff_assignment_id === assignment.id).map((staffLink) => staffLink.booking_session_id);
@@ -126,7 +132,7 @@ export default async function OutsideVantaDetailPage({ params, searchParams }: {
           return expense?.source_id === assignment.id;
         });
         return <article className="staff-assignment-row" key={assignment.id}>
-          <div className="staff-assignment-row__heading"><h3>{assignment.worker_name} · {assignment.worker_role}</h3><Tag type={assignment.assignment_status === "work_confirmed" ? "green" : assignment.assignment_status === "cancelled" ? "red" : "warm-gray"}>{assignment.assignment_status.replaceAll("_", " ")}</Tag></div>
+          <div className="staff-assignment-row__heading"><h3>{assignment.worker_name} · {assignment.worker_role}</h3><Tag type={assignment.assignment_status === "work_confirmed" ? "green" : assignment.assignment_status === "cancelled" ? "red" : "warm-gray"}>{assignment.assignment_status.replaceAll("_", " ")}</Tag><RecordActionsMenu entityType="staff_assignment" entityId={assignment.id} label="staff assignment" viewHref={`/outside-vanta/${id}`} userEmail={user.email ?? undefined} /></div>
           <p>{formatDate(assignment.work_date)} · Agreed {formatINR(assignment.agreed_salary)} · Paid {formatINR(wage?.paid ?? "0.00")} · Pending {formatINR(wage?.pending ?? assignment.agreed_salary)}</p>
           {assignment.assignment_status === "planned" ? <ConfirmWageIncurredButton assignmentId={assignment.id} enabled={phase4Ready} /> : null}
           {assignment.assignment_status === "work_confirmed" ? <AdjustStaffWageDialog assignmentId={assignment.id} workerName={assignment.worker_name} currentSalary={assignment.agreed_salary} enabled={phase4Ready} /> : null}
@@ -138,5 +144,6 @@ export default async function OutsideVantaDetailPage({ params, searchParams }: {
     </section>
     <EventFinancialSummary customer={{ food: amounts.foodSubtotal, vehicle: amounts.vehicleCharge, additional: amounts.additionalCharges, discount: amounts.discount, total: grandTotal, received: netCollected, outstanding: customerBalance.outstanding }} staff={{ agreed: wageSummary.agreed, incurred: incurredStaff, paid: wageSummary.paid, pending: wageSummary.pending }} estimatedContribution={estimatedContribution} provisional />
     <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Customer payment history</h2><Tag type={paymentStatus === "Paid" ? "green" : paymentStatus === "Partial" ? "blue" : "warm-gray"}>{paymentStatus}</Tag></div>{eventPayments.some((movement) => !staffMovementIds.has(movement.id)) ? <ul>{eventPayments.filter((movement) => !staffMovementIds.has(movement.id)).map((movement) => <li key={movement.id}>{movement.transaction_code} · {formatDate(movement.transaction_date)} · {formatINR(movement.amount)} · {movement.payment_method.replaceAll("_", " ")} · {movement.movement_type.replaceAll("_", " ")}</li>)}</ul> : <p>No customer payments have been posted.</p>}</section>
+    {customer && eventPayments.some((movement) => ["customer_advance", "customer_payment", "refund"].includes(movement.movement_type) && !staffMovementIds.has(movement.id)) ? <section className="dashboard-section"><div className="dashboard-section__heading"><h2>Payment receipts</h2></div><ul>{eventPayments.filter((movement) => ["customer_advance", "customer_payment", "refund"].includes(movement.movement_type) && !staffMovementIds.has(movement.id)).map((movement) => <li key={`receipt-${movement.id}`}>{movement.transaction_code} · {formatDate(movement.transaction_date)} · <DocumentActionButton documentType="receipt" bookingId={id} transactionId={movement.id} customerPhone={customer.mobile} values={{ customerName: customer.full_name, bookingCode: booking.booking_code, eventDate: eventSessions[0] ? formatDate(eventSessions[0].starts_at) : "See session schedule", venue: booking.default_venue, grandTotal: formatINR(grandTotal), advance: formatINR(netCollected), outstanding: formatINR(customerBalance.outstanding), amount: formatINR(movement.amount) }} label={movement.movement_type === "refund" ? "Generate refund receipt" : "Generate receipt"} /></li>)}</ul></section> : null}
   </div></PageContainer>;
 }

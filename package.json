@@ -7,7 +7,9 @@
     "node": ">=24 <27"
   },
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev --turbo",
+    "dev:webpack": "next dev --webpack",
+    "dev:turbo": "next dev --turbo",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
@@ -15,16 +17,25 @@
     "test": "vitest run",
     "test:integration": "vitest run tests/integration --passWithNoTests",
     "test:e2e": "playwright test",
+    "test:ui": "node scripts/build-ui-fixtures.mjs && playwright test --config=playwright.ui-audit.config.ts",
+    "audit:ui:inventory": "node scripts/audit-ui-inventory.mjs",
+    "test:e2e:owner:setup": "node scripts/save-owner-e2e-state.mjs",
+    "perf:dev": "node scripts/benchmark-dev.mjs",
+    "perf:profile": "node scripts/profile-performance.mjs",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs",
     "db:phase3:script": "node scripts/generate-phase3-install.mjs",
     "db:phase4:script": "node scripts/generate-phase4-install.mjs",
-    "db:phase5:script": "node scripts/generate-phase5-install.mjs"
+    "db:phase5:script": "node scripts/generate-phase5-install.mjs",
+    "db:phase8:script": "node scripts/generate-phase8-install.mjs"
   },
   "dependencies": {
     "@carbon/charts": "1.27.28",
     "@carbon/charts-react": "1.27.28",
     "@carbon/icons-react": "11.94.0",
     "@carbon/react": "1.123.0",
+    "@carbon/styles": "1.122.0",
     "@hookform/resolvers": "7.0.29",
+    "@react-pdf/renderer": "4.9.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "decimal.js": "10.6.0",
@@ -33,6 +44,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "7.94.0",
     "react-is": "19.3.1",
+    "web-push": "4.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -43,6 +55,7 @@
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
     "sass": "1.94.2",
+    "sharp": "0.35.6",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

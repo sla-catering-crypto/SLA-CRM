@@ -3,12 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
+import { WorkspaceModuleNavigation } from "./finance-module-navigation";
+import { MobileBottomNavigation } from "./mobile-bottom-navigation";
 import { NetworkStatus } from "./network-status";
+import { PwaStatus } from "@/features/pwa/pwa-status";
+import type { NotificationPreview } from "@/features/notifications/notification-drawer";
+import type { AppRole } from "@/lib/auth/permissions";
 
-export function AppShell({ children, identityKey, displayName }: Readonly<{ children: React.ReactNode; identityKey: string; displayName: string }>) {
+export function AppShell({ children, identityKey, displayName, roleCode, permissions, unreadCount, notificationsPreview }: Readonly<{ children: React.ReactNode; identityKey: string; displayName: string; roleCode: AppRole; permissions: readonly string[]; unreadCount: number; notificationsPreview: NotificationPreview[] }>) {
   const [desktopExpanded, setDesktopExpanded] = useState(true);
+  const navigationPreferenceLoaded = useRef(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -22,6 +29,44 @@ export function AppShell({ children, identityKey, displayName }: Readonly<{ chil
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const syncKeyboard = () => {
+      const open = window.innerHeight - viewport.height > 140;
+      setKeyboardOpen(open);
+      document.documentElement.style.setProperty("--sla-viewport-height", `${viewport.height}px`);
+      if (open && document.activeElement?.matches("input,textarea,select")) {
+        window.requestAnimationFrame(() => document.activeElement?.scrollIntoView({ block: "nearest" }));
+      }
+    };
+    syncKeyboard();
+    viewport.addEventListener("resize", syncKeyboard);
+    viewport.addEventListener("scroll", syncKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", syncKeyboard);
+      viewport.removeEventListener("scroll", syncKeyboard);
+      document.documentElement.style.removeProperty("--sla-viewport-height");
+    };
+  }, []);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const stored = window.localStorage.getItem(`sla-crm.navigation-expanded.v1.${identityKey}`);
+        if (stored === "true" || stored === "false") setDesktopExpanded(stored === "true");
+      } catch { /* Navigation preference remains usable if local storage is unavailable. */ }
+      navigationPreferenceLoaded.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [identityKey]);
+
+  useEffect(() => {
+    if (!navigationPreferenceLoaded.current) return;
+    try { window.localStorage.setItem(`sla-crm.navigation-expanded.v1.${identityKey}`, String(desktopExpanded)); }
+    catch { /* Navigation preference remains usable if local storage is unavailable. */ }
+  }, [desktopExpanded, identityKey]);
 
   useEffect(() => {
     if (!isCompact || !drawerOpen) return;
@@ -61,12 +106,14 @@ export function AppShell({ children, identityKey, displayName }: Readonly<{ chil
   };
   const navigationOpen = isCompact ? drawerOpen : desktopExpanded;
   return (
-    <div className={`app-shell${desktopExpanded ? " app-shell--desktop-expanded" : " app-shell--desktop-collapsed"}${drawerOpen ? " app-shell--overlay-open" : ""}`}>
-      <AppHeader identityKey={identityKey} displayName={displayName} navigationOpen={navigationOpen} compactNavigationOpen={isCompact && drawerOpen} menuButtonRef={menuButtonRef} onNavigationToggle={() => {
+    <div className={`app-shell${desktopExpanded ? " app-shell--desktop-expanded" : " app-shell--desktop-collapsed"}${drawerOpen ? " app-shell--overlay-open" : ""}${keyboardOpen ? " app-shell--keyboard-open" : ""}`}>
+      <AppHeader identityKey={identityKey} displayName={displayName} roleCode={roleCode} permissions={permissions} unreadCount={unreadCount} notificationsPreview={notificationsPreview} navigationOpen={navigationOpen} compactNavigationOpen={isCompact && drawerOpen} menuButtonRef={menuButtonRef} onNavigationToggle={() => {
         if (isCompact) setDrawerOpen((open) => !open);
         else setDesktopExpanded((expanded) => !expanded);
       }} />
-      <AppSidebar
+        <AppSidebar
+        roleCode={roleCode}
+        permissions={permissions}
         expanded={navigationOpen}
         isCompact={isCompact}
         navRef={navRef}
@@ -74,9 +121,12 @@ export function AppShell({ children, identityKey, displayName }: Readonly<{ chil
         onOverlayClick={closeDrawer}
       />
       <div className="app-shell__body" inert={isCompact && drawerOpen}>
+        <WorkspaceModuleNavigation permissions={permissions} roleCode={roleCode} />
+        <PwaStatus />
         <NetworkStatus />
         <main id="main-content" tabIndex={-1}>{children}</main>
       </div>
+      <MobileBottomNavigation permissions={permissions} roleCode={roleCode} />
     </div>
   );
 }

@@ -29,3 +29,7 @@ Verify error monitoring, Vercel usage/spend alerts, Supabase usage limits, backu
 ## 7. Release and rollback
 
 Deployment requires separate owner approval after the production checklist passes. Roll back application code through the hosting release control only when compatible with the current forward database schema. Preserve all posted ledger records; never reverse a migration by dropping tables or deleting financial rows. See `rollback.md`.
+
+## Phase 8 preparation
+
+Do not deploy the Phase 8 Edge Function or schedule Cron until hosted migration 016 is verified, the owner reviews migration 017, the SQL stages and verify_phase8.sql pass, and VAPID/worker secrets are provisioned in protected stores. No Phase 8 production deployment was performed. Follow docs/background-jobs.md and docs/phase-8-acceptance.md.

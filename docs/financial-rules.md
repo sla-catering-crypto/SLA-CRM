@@ -65,3 +65,12 @@ Agreed daily wages remain commitments while an assignment is planned. An owner c
 Salary payments are outgoing movements in the existing `money_movements` ledger and reduce the selected cash or bank balance. They reduce the wage payable but do not create a second expense. Linked reversals restore the payable and the account balance. A salary adjustment after incurrence requires a reason and immutable `expense_adjustments` history; a new amount below net payments is rejected until the excess is reversed. Event cancellation does not delete incurred wage obligations or payment history.
 
 Customer charges and collections remain separate from wages. Estimated contribution is customer charges less agreed wages and is provisional. Actual contribution is not shown until eligible earned revenue and all direct costs are verified. No Phase 5 purchase or bill workflow is included in Phase 4.
+# Phase 7 document and report rules
+
+PDF quotation generation reads existing pricing snapshots and does not confirm a booking, post revenue, record a payment or change cash. Receipt generation reads only a posted customer movement and never creates a movement. Customer receipt snapshots preserve the payment date/time, method, masked reference and before/after balance context. Reversals remain linked to the original payment and are visibly marked.
+
+Report measures reuse the Phase 5 finance snapshot. Event contribution remains provisional because booking-wide charges and discounts have no approved service-session allocation. Charts and exports never convert missing history into zero-valued facts; unavailable data is identified. Cash flow excludes internal transfers from its consolidated transaction list and keeps collections, owner contributions, expenses paid and owner withdrawals as separate categories.
+
+## Phase 8 monthly operating budgets
+
+Budget consumption is eligible incurred expense by purchase date for supplier purchases, work date for worker wages, and incurred date for other overhead. Net linked settlements are displayed separately as paid/pending and do not add consumption. Reversed expenses, assets, customer refunds, owner movements and internal transfers are excluded. Calculations use numeric(16,2) in PostgreSQL and decimal.js in TypeScript. A budget is not a transaction and does not affect cash, revenue or profit. See docs/budget-calculations.md for examples and formulas.

@@ -68,10 +68,12 @@ export function ExpenseForm({ suppliers, categories, bookings, sessions, account
   };
   async function createInlineSupplier() {
     if (!fields.supplierName.trim()) { setMessage("Enter a shop name before creating a supplier profile."); return; }
+    try {
     const result = await saveSupplier({ shopName: fields.supplierName, mobileNumber: fields.supplierMobile, category: fields.category, contactPerson: "", alternateMobile: "", address: "", notes: "" });
     if (!result.ok || !result.id || !result.code) { setMessage(result.message); setResultKind("error"); return; }
     const next = { id: result.id, supplier_code: result.code, shop_name: fields.supplierName };
     setInlineSupplier(next); setFields((current) => ({ ...current, supplierId: String(result.id) })); setResultKind("success"); setMessage("Supplier profile created and linked to this expense.");
+    } catch { setResultKind("error"); setMessage("Supplier creation could not be confirmed. Your entries are retained; check the supplier list before retrying."); }
   }
   const addFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = [...(event.currentTarget.files ?? [])];
@@ -89,6 +91,7 @@ export function ExpenseForm({ suppliers, categories, bookings, sessions, account
       mode, items: mode === "detailed" ? items : [], totalAmount: totals.total };
     const key = submissionKey || crypto.randomUUID();
     if (!submissionKey) setSubmissionKey(key);
+    try {
     const result = await saveFinanceExpense(formData, key);
     if (!result.ok || !result.id) { setBusy(false); setMessage(result.message); setResultKind("error"); return; }
     const uploadMessages: string[] = [];
@@ -103,6 +106,8 @@ export function ExpenseForm({ suppliers, categories, bookings, sessions, account
     setBusy(false); setResultKind(uploadMessages.length ? "error" : "success");
     setMessage(uploadMessages.length ? `${result.code ?? "Expense"} saved. ${uploadMessages.join(" ")}` : `${result.code ?? "Expense"} saved with total ${formatINR(totals.total)}.`);
     router.push(`/finance/expenses/${result.id}`);
+    } catch { setResultKind("error"); setMessage("The expense could not be confirmed. Your entries are retained; check expense history before retrying."); }
+    finally { setBusy(false); }
   }
 
   return <form className="finance-form" onSubmit={(event) => void submit(event)}>
@@ -114,7 +119,7 @@ export function ExpenseForm({ suppliers, categories, bookings, sessions, account
         <Select id="supplier" labelText="Supplier profile (optional)" value={fields.supplierId} onChange={(e) => setSupplier(e.target.value)}><SelectItem value="" text="Small cash purchase / no profile" />{suppliers.map((supplier) => <SelectItem key={supplier.id} value={supplier.id} text={`${supplier.supplier_code} · ${supplier.shop_name}`} />)}{inlineSupplier ? <SelectItem value={inlineSupplier.id} text={`${inlineSupplier.supplier_code} · ${inlineSupplier.shop_name}`} /> : null}</Select>
         <TextInput id="shop-name" labelText="Shop or supplier name" value={fields.supplierName} onChange={(e) => update("supplierName", e.target.value)} />
         <TextInput id="supplier-mobile" labelText="Supplier mobile" value={fields.supplierMobile} onChange={(e) => update("supplierMobile", e.target.value)} />
-        <Button type="button" kind="tertiary" onClick={() => void createInlineSupplier()}>Create supplier profile from these details</Button>
+        <Button className="finance-supplier-profile-action" type="button" kind="tertiary" onClick={() => void createInlineSupplier()}>Create supplier profile from these details</Button>
         <TextInput id="bill-number" labelText="Bill number" value={fields.billNumber} onChange={(e) => update("billNumber", e.target.value)} />
         {duplicateBills.length ? <InlineNotification kind="warning" lowContrast hideCloseButton title="Possible duplicate bill" subtitle={duplicateBills.map((bill) => `${bill.expense_code}${bill.purchase_date ? ` · ${bill.purchase_date}` : ""}`).join("; ")} /> : null}
         <Select id="expense-category" labelText="Expense category" value={fields.categoryId} onChange={(e) => setCategory(e.target.value)}><SelectItem value="" text="Choose a category" />{categories.map((category) => <SelectItem key={category.id} value={category.id} text={category.label} />)}</Select>

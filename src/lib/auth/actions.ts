@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { appUrl } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { workspacePermissionSucceeded } from "@/lib/auth/workspace-access";
 
 export type AuthActionState = { error: string };
 const emailSchema = z.email().max(254);
@@ -14,15 +15,17 @@ export async function login(_state: AuthActionState, form: FormData): Promise<Au
   const password = z.string().min(1).safeParse(form.get("password"));
   if (!email.success || !password.success) return { error: "Enter a valid email address and password." };
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.data, password: password.data });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.data.trim().toLowerCase(), password: password.data });
   if (error || !data.user) return { error: "Sign in failed. Check your details and try again." };
   const { data: profile } = await supabase.from("profiles")
     .select("role_code, active").eq("id", data.user.id).maybeSingle();
-  if (!profile?.active || profile.role_code !== "super_admin") {
+  const { data: workspaceAllowed, error: permissionError } = await supabase.rpc("has_permission", { p_permission_code: "workspace.access" });
+  if (!profile?.active || !workspacePermissionSucceeded(workspaceAllowed, permissionError)) {
     await supabase.auth.signOut();
     return { error: "Sign in failed. Check your details and try again." };
   }
-  redirect("/mfa");
+  await supabase.rpc("record_profile_sign_in");
+  redirect(profile.role_code === "super_admin" ? "/mfa" : "/");
 }
 
 export async function requestPasswordReset(_state: AuthActionState, form: FormData): Promise<AuthActionState> {

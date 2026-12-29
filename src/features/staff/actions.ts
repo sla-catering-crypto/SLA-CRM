@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireOwner } from "@/lib/auth/owner";
+import { hasPermission, requireOwner } from "@/lib/auth/owner";
 import { salaryPaymentSchema } from "./staff-schema";
 
 export type StaffActionResult = { ok: boolean; message: string; movementId?: string; transactionCode?: string; expenseId?: string };
@@ -79,6 +79,9 @@ export async function reverseStaffSalaryPayment(movementIdInput: unknown, reason
   if (!movementId.success || !reason.success || !requestId.success) return { ok: false, message: "Enter a reversal reason and try again." };
   try {
     const { supabase } = await requireOwner();
+    if (!(await hasPermission(supabase, "financial.reverse"))) {
+      return { ok: false, message: "Super Admin financial reversal permission is required." };
+    }
     const { data, error } = await supabase.rpc("reverse_staff_salary_payment", {
       p_movement_id: movementId.data, p_reason: reason.data,
       p_request_key: requestId.data, p_request_hash: digest({ movementId: movementId.data, reason: reason.data }),

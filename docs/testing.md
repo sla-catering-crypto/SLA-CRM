@@ -1,5 +1,19 @@
 # Testing Foundation
 
+## Finance reporting-period layout repair (28-12-2026)
+
+- The isolated Playwright fixture renders `FinancePeriodFilter` with the real precompiled Carbon CSS and compiled global/app Sass, without authentication or private data. Geometry assertions run at 360, 390, 768, 1366 and 1920px in Gray 10 and Gray 100 on Chromium and Firefox. It checks root spacing tokens, labels above fields, readable field widths, separated navigation links and no horizontal overflow. A second case tests GET range submission and year-boundary navigation URLs.
+- The fixture and existing public authentication/PWA suites passed 18 tests. This is component-layout and public-route evidence, not authenticated financial acceptance.
+- TypeScript, targeted ESLint and the final production build passed. A final component rerun with the full global stylesheet passed all four browser cases; desktop/mobile dark screenshots were visually reviewed. Full owner-authenticated Finance and Monthly Summary screenshot review remains pending because the local isolated MFA owner state is absent.
+
+## Phase 5 acceptance time repair (28-12-2026)
+
+- `pnpm test`: 112 tests passed, 31 hosted tests skipped. Includes three new regressions checking forward-repair source hashes, the matching SQL Editor copy, unchanged owner/rollback/assertion logic, and all affected payment RPC clock inputs.
+- `node --check scripts/generate-phase5-acceptance-time-repair.mjs`: passed.
+- ESLint on the new generator and regression test: passed with zero warnings.
+- `supabase/tests/phase5_acceptance_time.sql`: prepared but not executed here. Uses read-only type/IST-rollover assertions and PostgreSQL PREPARE to resolve booking, wage, supplier, owner and transfer signatures without executing the business functions.
+- No PostgreSQL instance was started and no hosted SQL or authenticated financial acceptance was executed by this workspace. Local source tests do not establish hosted migration or business workflow success.
+
 Run checks under Node 24 LTS with pnpm 10.31.0:
 
 ```text
@@ -81,3 +95,50 @@ No hosted Phase 5 SQL/RLS tests or authenticated Finance screenshots have run. O
 Local checks were run with the installed `npm.cmd` scripts because `pnpm` is not available on the current shell PATH. The full unit suite passed 41 tests. Coverage includes worker assignment validation and duplicate warnings, exact Outside Vanta plate pricing, a worker-day linked to multiple sessions, separate dates for one worker, partial settlement and pending balance, linked reversal, overpayment visibility, bank balance reduction, customer collection separation, and provisional contribution arithmetic. These checks use synthetic values.
 
 Hosted RLS, RPC grants, migration object parity, concurrent salary submissions, duplicate transaction references, wage incurrence, payment/reversal persistence, cancellation preservation, and Cash/UPI/Bank reconciliation have not been verified against Supabase Cloud. Browser checks cannot establish owner/AAL2 hosted behavior without an authenticated owner test session. Do not enable the Phase 4 posting gate until Phase 3.14 acceptance has passed.
+# Phase 7 verification plan and current evidence
+
+Unit coverage exercises IST ranges, multi-day sessions, overnight conflicts, exact amount-in-words formatting, PDF rendering with large menus/Telugu and official logo, WhatsApp link encoding, and CSV date/formula handling. The full Phase 7 app checks are listed in `docs/phase-7-acceptance.md`.
+
+Latest Phase 7 local checks: ESLint and TypeScript passed; Vitest reported 67 passed and 21 skipped; the integration command reported all 21 hosted cases skipped; public Chromium/Firefox E2E reported 8 passed; production build passed. Synthetic quotation, confirmation and receipt PDFs were visually inspected after rendering (3, 1 and 1 pages). Hosted Supabase migration/RLS, private storage denial, owner-authenticated export, posting and report reconciliation are not run from this workspace. Do not interpret skipped hosted integration cases as passing. Owner-authenticated responsive screenshots remain pending.
+
+## Phase 8 current verification
+
+Phase 8 was checked with npx pnpm@10.31.0: TypeScript and ESLint passed, 86 unit tests passed, and 31 hosted integration tests were skipped because RUN_HOSTED_RLS_TESTS=1 and isolated hosted credentials were not enabled. Public E2E passed 14/14 across Chromium and Firefox, including PWA manifest/icon and offline/cache checks. The production build passed and the local production server returned HTTP 200 for the manifest, service worker, offline page and icon. These checks do not verify live Supabase SQL, owner MFA, Cron, Edge delivery, physical-device install, VAPID push or budget posting. Do not treat skipped integration cases as passing.
+
+## Phase 9 test plan and current boundary
+
+`tests/unit/permissions.test.ts` covers inactive-profile deny, default-deny, explicit denial precedence, eligible individual grant, owner-only non-owner denial and permission-registry consistency. It does not establish hosted database behavior.
+
+Migration 018 has read-only `supabase/manual/preflight_phase9.sql` and `verify_phase9.sql`. Hosted tests still need isolated synthetic Super Admin, Admin, Accountant, Staff A, Staff B, inactive and pending-invitation identities. Test public signup denial, role reads/writes, owner-only actions, invitation expiry/revoke/accept, permission revisions, last-owner protection, cross-role data isolation, Staff A/B link scope, suspension with an existing session, PDFs/exports, P8 notification delivery, account privacy and Phase 1–8 regressions. No such identities or hosted tests were run in this local change.
+
+Responsive acceptance for Phase 9 still needs 320, 360, 390, 768, 1024, 1366 and 1920 CSS pixel layouts in Gray 10 and Gray 100, with screenshots and keyboard/accessibility review. Do not infer those results from the earlier workspace matrix.
+
+Latest local Phase 9 checks: ESLint and TypeScript passed; Vitest reported 90 passed and 31 skipped; integration reported all 31 hosted cases skipped; public Chromium/Firefox E2E passed 14/14; production build passed on Next.js 16.5.3. One ESLint issue in the activity filter was fixed before the final pass. These checks do not exercise an authenticated Phase 9 identity, hosted invitation, role-specific RLS, or protected financial/action workflows.
+
+On 2026-12-27 the owner supplied hosted SQL Editor output showing migration marker 018 present, the Admin/Accountant read policies, and all 11 owner-only financial RPCs listed by the corrected verifier. Each RPC row shows execution denied to `anon`, granted to `authenticated`, and the `private.active_owner` text check present. This is structural owner-reported evidence only; it does not prove runtime rejection for a non-owner or verify every migration object.
+
+## Phase 12 local regression run (28-12-2026)
+
+Commands ran with pnpm 10.31.0 through the available Node `npx` shim because pnpm is not on the shell PATH.
+
+| Command | Result | Scope / limit |
+|---|---|---|
+| `pnpm lint` | PASS | ESLint completed with zero warnings. |
+| `pnpm typecheck` | PASS | `tsc --noEmit` completed. |
+| `pnpm test` | PASS: 98 passed, 31 skipped | 21 files passed; 3 hosted integration files skipped. Includes SSR markup regression coverage for Carbon MenuButton. |
+| `pnpm test:integration` | SKIPPED: 31 tests | Hosted Supabase identities and an isolated owner test context are unavailable. |
+| `pnpm test:e2e` | PASS: 14; 2 owner checks skipped | Public Chromium and Firefox authentication, anonymous workspace redirect, manifest, offline fallback and service worker checks. The new Phase 12 owner test covers the eight modules, Create, route search, mobile More and hydration warnings when enabled; both browser cases skipped because the local owner state is absent. |
+| `pnpm build` | PASS | Next.js 16.5.3 webpack production build compiled; TypeScript passed during build; all 65 static pages generated. Carbon v12 feature-flag notices are informational. |
+
+The 14 public browser tests do not cover the protected Phase 12 redesign. The requested nine viewport sizes, both themes, authorized roles, long business data, keyboard workflows, real browser 200% zoom and standalone-mode visual review were not run for the authenticated workspace because `tests/e2e/.auth/owner.json` is absent. No screenshot artifact is claimed. See `docs/phase-12-acceptance.md` and `docs/ui-ux-audit.md`.
+# Application-wide UI audit — 29 December 2026
+
+`npm run audit:ui:inventory` discovers routes and interactive source surfaces using TypeScript syntax trees and follows page imports. See [the UI audit report](ui-audit/report.md) and [the route/form verification matrix](ui-audit/verification-matrix.md).
+
+`npm run test:ui` compiles actual UI components into an isolated local harness at port 4175. Its Supabase client, server actions and navigation are test doubles; it cannot submit hosted financial records. Chromium and Firefox exercise 63 component states across ten widths (320, 360, 375, 390, 412, 480, 768, 1024, 1366, 1920px) in both Carbon themes. Protected components use the actual AppShell. Interaction cases exercise rejection, interrupted transport, synthetic success, dynamic rows, filters, account editors and navigation. UI results/artifacts live under ignored `.ui-audit/`; this output directory is separate from ordinary Playwright `test-results`.
+
+`node scripts/capture-ui-evidence.mjs` captures representative current isolated/shell views with the fixture server running. It copies the initial baseline files if they exist. These images contain synthetic data and do not prove authenticated full-page rendering. The generated layout checks wait for finite transitions and reset scroll before screenshots.
+
+`npm run test:e2e` also discovers and visits every page pattern anonymously in both browsers, themes and the same width matrix. These checks verify public rendering and guards only. Owner tests require ignored `tests/e2e/.auth/owner.json`; older write-oriented suites additionally require the explicitly authorized isolated-environment flag. Do not interpret redirects, excluded suites, skipped hosted integration tests or mocked successful responses as protected-page or database acceptance.
+
+The keyboard check contracts an emulated VisualViewport. Physical mobile keyboards, standalone PWA use, screen readers, real uploads/downloads and live submissions remain owner/environment verification items. Final local results are recorded in [validation.json](ui-audit/validation.json).

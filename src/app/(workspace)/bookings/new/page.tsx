@@ -7,7 +7,7 @@ import { paymentAccountListSchema } from "@/features/settings/payment-account-sc
 
 type CustomerRow = { id: string; customer_code: string; full_name: string; mobile: string; alternate_mobile: string | null; address: string };
 
-export default async function NewBookingPage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
+export default async function NewBookingPage({ searchParams }: { searchParams: Promise<{ customer?: string; intent?: string }> }) {
   const params = await searchParams;
   const { user, supabase } = await requireOwner();
   const selectedCustomerId = z.string().uuid().safeParse(params.customer).success ? params.customer : "";
@@ -43,5 +43,5 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   });
   const policyLoadError = statusError ? "Policy status could not be checked. Open Settings → Business Policies to inspect the hosted setup." : !status ? "Policy status could not be verified. Refresh it in Settings → Business Policies." : null;
   const accountLoadError = accountError || !parsedPaymentAccounts?.success ? "Payment accounts are not available. Open Settings → Payment Accounts to check setup." : null;
-  return <BookingForm identityKey={user.id} customerOptions={customerOptions} initialCustomerId={initialCustomerId} requestId={randomUUID()} policy={policy} policyStatus={status} policyLoadError={policyLoadError} accounts={accounts} upiAccounts={upiAccounts} accountLoadError={accountLoadError} />;
+  return <BookingForm identityKey={user.id} customerOptions={customerOptions} initialCustomerId={initialCustomerId} requestId={randomUUID()} quotationIntent={params.intent === "quotation"} policy={policy} policyStatus={status} policyLoadError={policyLoadError} accounts={accounts} upiAccounts={upiAccounts} accountLoadError={accountLoadError} />;
 }

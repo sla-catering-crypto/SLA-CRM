@@ -7,7 +7,7 @@ SLA_CRM is a modular monolith in one Next.js App Router application. Pages and s
 ```mermaid
 flowchart TD
     Browser[Browser: Carbon UI, theme, operational workflows] --> AppRouter[Next.js App Router]
-    AppRouter --> Shell[Protected workspace shell: active owner and AAL2]
+    AppRouter --> Shell[Protected workspace shell: live active profile]
     Shell --> Features[Feature modules: dashboard, bookings, customers, finance]
     Features --> Pure[Pure validation, formatting and draft allowlist utilities]
     Features --> Services[Server actions and service layer]
@@ -23,7 +23,7 @@ flowchart TD
 - `src/features/customers`: customer validation, audited server actions, directory and archive controls.
 - `src/lib/money`: exact decimal booking, collection, allocation, refund and synthetic earned-revenue calculations.
 - `src/features/drafts`: allowlist serialization and IndexedDB adapter. No server code or auth dependency.
-- `src/features/dashboard`: owner-authorized customer, booking and session queries. Financial totals are derived from posted movements; session earned revenue remains gated by the open allocation decision.
+- `src/features/dashboard`: owner-authorized customer, booking and session queries. The owner dashboard has a small PostgreSQL summary RPC; the owner supplied hosted verification for migration 023 and its grants/MFA guard. The existing read-model fallback remains if the RPC fails. Financial totals remain provisional where the documented allocation decision is unresolved.
 - `src/lib/format`: Indian currency, number, date and time presentation helpers.
 - `src/styles`: shared Sass rules. Carbon owns component styling and theme tokens.
 
@@ -31,7 +31,7 @@ Phase 3 replaces customer, booking and session demonstration flows with owner-au
 
 ## Phase 2 security and data flow
 
-- `src/proxy.ts` refreshes Supabase SSR cookies. Protected Server Components call `requireOwner`, which checks the live Auth user, an active `super_admin` profile, and AAL2 before rendering. Every protected Server Action calls the same authorization helper again.
+- `src/proxy.ts` refreshes Supabase SSR cookies with signature-verified `getClaims()`. Protected server work retains `getUser()` so Auth can enforce session revocation, then reads the active profile and live database permission. React `cache()` deduplicates matching checks only inside the current Server Component request; every later request repeats the Auth/profile/permission checks. Owner operations retain the database and server-side AAL2 checks.
 - Login, logout, password recovery and reset use Supabase Auth. MFA enrollment and challenge verification use TOTP. Dashboard Auth settings must disable public signup; no registration route exists.
 - The browser receives only the Supabase publishable key. SQL functions run with a fixed empty `search_path` and recheck owner/AAL2. RLS and restricted storage policies are defined in migrations; their full non-owner runtime behavior still requires isolated hosted tests.
 - Business-settings and financial writes use restricted database functions with mutation-request keys/hashes and transactional audit/history records.
@@ -43,8 +43,10 @@ Phase 3 replaces customer, booking and session demonstration flows with owner-au
 - Vercel and the existing Supabase Cloud project remain the production targets. This repository contains no local database requirement.
 - `supabase/manual/phase_6_database_audit.sql` and `phase_6_database_verify.sql` are read-only diagnostics. They inspect marker/object parity, catalog definitions, RLS/grants, storage, policy availability, and posting gates without changing hosted state.
 - The current release is blocked until isolated owner/non-owner workflows, Phase 3.14 booking acceptance, Phase 4/5 financial acceptance, and a complete database plus private-object restore rehearsal pass.
-- Dashboard historical ledger reads remain a scaling risk. Replacing them with database aggregates requires financial parity fixtures and staging measurements.
-- Response security headers are configured in `next.config.ts`; CSP, external monitoring, hosting spend alerts, and Auth Dashboard rate limits still require a staging/owner review.
+- The full finance read model still pages historical rows for reports and as a dashboard fallback. Migration 023 adds an owner/MFA-only dashboard summary RPC, but hosted SQL review and synthetic financial parity verification are required before relying on it as the normal path.
+- `SLA_PERF_LOG=1` enables redacted server Supabase request timing. It logs operation labels and durations only; request bodies, query values and private object paths are omitted.
+- Chart CSS is scoped to chart-bearing component routes, while protected shell navigation opts out of automatic multi-route prefetch.
+- Baseline response security headers are configured in `next.config.ts`. A nonce-based CSP and same-origin, no-store behavior for HTML/session responses are applied in `src/proxy.ts`. Public routes use dynamic rendering to receive the request nonce; hosted CSP behavior and production latency remain owner/staging checks.
 
 ## Phase 3 data flow and boundaries
 
@@ -61,6 +63,12 @@ Phase 3 replaces customer, booking and session demonstration flows with owner-au
 ## Theme flow
 
 An inline pre-hydration initializer reads the allowlisted theme preference and system color scheme, then sets Carbon's `cds--g10`/`cds--g100` class on the document element. A Client Component owns the preference UI and storage updates. `system`, `g10`, and `g100` are the only values. If storage is unavailable, the preference stays in memory and system mode follows `prefers-color-scheme`.
+
+## Phase 9 access boundary
+
+`requireActiveProfile()` checks the current Supabase Auth identity and active profile for the shared shell. `requireOwner()` preserves the existing Super Admin and AAL2 boundary for Phase 2–8 workflows. `requirePermission()` calls the database's live permission evaluator for new role-aware flows. This prevents an ordinary role from inheriting owner-only RPC behavior through the new workspace shell.
+
+Migration 018 adds permission templates and overrides, one-hour invitations, explicitly verified worker links, and limited Admin/Staff dashboard RPCs. Accountant read policies are permission-checked at query time. Existing mutations, exports, document downloads and notifications have not all been migrated to this permission model and remain owner-only or incomplete. Do not use the role registry alone as evidence that every feature is available to each role.
 
 ## Draft flow
 
@@ -81,3 +89,10 @@ Outside Vanta uses the same customer, booking, session, menu, payment-account, a
 Wage incurrence creates one `expenses` row for the worker-day. Salary movements use the existing `money_movements` ledger and point to that expense; payment metadata is stored separately and is not a second settlement ledger. Exact-decimal wage summaries separate agreed, incurred, paid and pending amounts. An audited adjustment records before/after values. The private feature gate is checked in PostgreSQL and defaults off until Phase 3.14 owner acceptance passes.
 
 The Outside Vanta, regular booking, and staff payment pages read only owner-authorized records. Hosted migration 014, RLS behavior, and gate activation are not verified or applied by this workspace.
+## Phase 8 PWA, notifications and budgets
+
+The PWA shell uses the App Router manifest, a static public service worker and a generic offline document. Sensitive app routes and APIs are network-only. Notification preference/device actions require the active owner and MFA; scheduled delivery runs in a Supabase Edge Function using a protected worker token. Budget reads use owner RLS and summary RPCs; revisions and approval are owner/AAL2 RPCs. Budget totals and expense timing come from PostgreSQL numeric(16,2). Migration 017 depends on hosted migration 016 and remains prepared until both hosted prerequisites and owner acceptance are verified.
+
+## Phase 10 prepared financial controls
+
+Migration 021 adds append-only financial period closure/reopening events and explicit multi-booking expense allocation revisions. Close/reopen/allocation operations require an active Super Admin at AAL2 and continue to respect the Phase 5 gate. Database triggers reject writes dated in closed periods. Archived-customer restoration is a soft recovery operation; customer, booking and payment history is retained. Quotation revision numbers increment under a booking row lock. These SQL objects are prepared locally only and do not count as hosted installation or financial acceptance. XLSX report downloads use the same owner-authenticated read model as CSV and preserve money values as text.

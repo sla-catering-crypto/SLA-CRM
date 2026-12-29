@@ -1,5 +1,10 @@
 # Known Issues and Risk Register
 
+## Phase 5 acceptance time mismatch — repair prepared
+
+- Owner-reported acceptance run `7013b8a5-083b-4eae-a607-82c74a563e07` passed structure/rollback but failed booking RPC resolution: the runner passed `CURRENT_TIME` (time with time zone) to a time-without-time-zone input. Wages and finance were not reached.
+- Forward migration 025 and `supabase/manual/repair_phase5_acceptance_time.sql` correct the runner's date/time inputs using one IST instant. They are prepared, not applied to Supabase by this workspace. Keep posting disabled pending repair, verification and a new passing owner acceptance run. See `docs/phase-5-acceptance.md`.
+
 ## Initial risk register
 
 | ID | Risk | Likelihood / impact | Owner | Mitigation / trigger | Status |
@@ -55,3 +60,64 @@ No layout defect remains in the ten inspected screenshots or the Chromium and Fi
 - Encrypted backup tooling exists, but no scheduled backup evidence, failure alert drill or database-plus-private-object restore rehearsal has passed. RPO/RTO targets are unmeasured.
 - Finance snapshots still read complete historical relations for some totals; query scalability is not measured. Current responsive accessibility and Lighthouse/Web Vitals evidence is unavailable.
 - Run the Phase 6 read-only SQL diagnostics in Supabase before release; do not change migration markers or posting gates from diagnostic results.
+# Phase 7 open verification
+
+- Migration 016 has not been applied to hosted Supabase. Calendar session access, conflict acknowledgement, document RPCs, RLS policies and private bucket behavior need owner-authorized verification.
+- Event profitability and operating result remain provisional because booking-wide charges and discounts are not allocated to completed sessions. Report screens label this explicitly.
+- The Phase 5 finance read model does not expose pending refund requests, so the Phase 7 outstanding report identifies that measure as unavailable instead of estimating it.
+- Owner-authenticated responsive screenshots remain pending. Synthetic PDFs were generated and visually inspected locally only; device-specific 200% zoom review remains an owner check.
+- Phase 6 live acceptance and recovery remain blocked independently; Phase 7 work does not change its status or financial posting gates.
+
+## Phase 8 open verification
+
+- The owner reports Phase 8 marker 017, Phase 9 marker 018, repair markers 019 and 020, and the invalid interval removed. The budget RPC was reported failing with SQLSTATE 42702 because the category aggregation left `allocated`/`paid` unqualified against PL/pgSQL variables; successful runtime execution has not been supplied. Edge delivery still has separate 404 reports.
+- Owner-authenticated budget create/revise/approve, live SQL RPC execution, migration/RLS parity and budget alert dedup have not been verified against Supabase.
+- Pending refunds cannot be scheduled because the current cancellation RPC posts any due refund atomically and has no pending-refund record. Backup failure notification remains blocked on the independent Phase 2 backup monitor. Do not infer either from Phase 8 job health.
+- Physical-device installation, real Web Push, owner-authenticated responsive/theme coverage, and full requested viewport matrix remain pending.
+
+## Phase 9 open issues
+
+- Migration 018 and its SQL Editor scripts are prepared locally only. Hosted preflight, application and verification are pending; do not change hosted migration markers manually.
+- `SUPABASE_SECRET_KEY` is not in the current `.env.local` variable-name inventory. Auth Admin invitation and Auth ban operations cannot be verified until it is configured in a server-only environment. No invitations were sent.
+- Admin/Accountant/Staff read dashboards are partially wired, but existing booking, wage, finance, document, export and settings mutations are still owner/AAL2-only. Permission-specific database functions and route/action guards remain.
+- Cross-user Auth session revocation is unavailable without the target user's JWT. Deactivation denies live app/RLS requests; an Auth ban does not invalidate already-issued stateless access JWTs.
+- Phase 8 notifications remain owner-only and do not yet use Phase 9 effective permission or recipient checks at delivery time.
+- Hosted public-signup configuration, controlled invitations, all-role RLS, suspension, financial privacy, responsive screenshots, and Phase 1–8 regression matrix remain unverified. See `docs/phase-9-acceptance.md`.
+
+## Phase 10 open issues
+
+- The owner reports markers 015–020 and 021. An earlier Phase 10 result said expected objects were absent; the latest diagnostic result set resolves all expected public table/RPC names. The remaining diagnostic/verifier result sets are needed to confirm shape, RLS, grants, policies and triggers. Do not rerun the installer or edit markers. A successful Phase 8 budget RPC call is still unreported.
+- The public E2E recovery-heading test failed in the first run but passed in the isolated full rerun: 14/14 public Chromium/Firefox cases pass.
+- Period-close and cross-booking allocation SQL has not been run through a PostgreSQL parser or hosted SQL Editor. Do not use the RPCs until migration 021 is reviewed and verified.
+- Cross-booking allocation now has a local exact-sum Carbon editor and append-only RPC design, but its amounts do not yet feed event-profitability report attribution. Treat the feature as incomplete for financial analysis.
+- Controlled CSV/XLSX imports are not implemented. Do not treat export support as import support.
+- Backup archive integrity tooling does not perform a database/private-object restore. No recovery rehearsal is verified.
+- Phase 10 authenticated role, financial, upload, export, navigation, responsive and accessibility matrices remain incomplete. Phase 9 role acceptance and Phase 8 Edge delivery are independent blockers.
+
+## Phase 12 open issues
+
+- The eight-module navigation, dashboard, settings directory, compact header/mobile bar, quick-create menu and form grouping are implemented locally. Phase 12 remains incomplete until protected owner and role workflows are verified in an authenticated browser.
+- No MFA-complete Playwright owner storage state or isolated Admin/Accountant/Staff test identities are available in this checkout. Authenticated screenshots and role-specific control checks were not captured.
+- The requested nine viewport sizes, both Carbon themes, keyboard flow, long customer/financial values, 200% browser zoom and standalone PWA layout have not been visually inspected for the changed protected pages. The Phase 12 screenshot directories contain explanatory README files, not screenshots.
+- Phase 11 has comparable local production-build profiles and regression results. Login LCP measured 84 ms locally, but there is no comparable pre-optimization LCP or production Web Vitals series. The available browser state is unauthenticated, so protected-route timings are login redirects, not module performance.
+- `loadFinanceSnapshot` still pages complete history for full reports and remains the dashboard fallback if the new RPC fails. The 12-month dashboard chart has its own bounded read path, but authenticated parity and application-level RPC timing remain unverified. The owner supplied Phase 11 SQL verification showing markers 022/023, the summary RPC grants/MFA guard, and all three indexes valid/ready.
+- Vercel and Supabase regions, function cold starts, hosted query counts and index usage remain unknown. The owner supplied one attachment-list plan that chose a sequential scan over 290 rows; this is not evidence of a missing index. Do not infer regional latency from the `supabase.co` hostname.
+- The Settings directory intentionally includes existing functional destinations only. Expense-category settings, document preferences, data imports and backup-management UI are still missing; no nonfunctional links were added.
+- Existing server-side authorization, hosted database/RLS behavior, posting gates, and financial acceptance are unchanged by the UI work and retain their prior unverified status.
+
+## Phase 12.4 open issues
+
+- Owner-supplied hosted verifier output reports migration marker `20261229002600` and 17 of 17 read-only schema/security checks passing. This does not establish runtime role behavior, synthetic record lifecycle, concurrency, financial report parity or object access. The assistant did not independently connect to Supabase.
+- The owner later reported HTTP 400 from `get_record_lifecycle` on `/settings/recycle-bin`. Owner-supplied output now confirms marker 027 and the repaired wrapped `lifecycle_rows.removed_at` ordering. Current page/list runtime remains unverified.
+- The owner supplied a screenshot of a permanent-delete denial. Owner-supplied output confirms marker 028 and a helper requiring active owner, AAL2, and a recent TOTP `amr` timestamp, with anon denied and authenticated granted. Verify the protected RPC using a fresh TOTP and an isolated synthetic eligible record; the hosted deletion outcome remains unverified.
+- Physical deletion is deliberately restricted to dependency-free unposted drafts. Bills, posted transactions, issued documents, payment proofs, inactive profiles and audits remain retained; duplicate-customer merging is not implemented.
+- The existing seven-day unreferenced-object cleanup function has not been deployed or scheduled. It does not purge any object still referenced by an attachment, payment proof or QR record.
+- An isolated MFA-complete owner state and synthetic hosted records are unavailable. Protected Phase 12.4 acceptance flows, the standalone security script's DO-block result and current responsive/theme screenshots remain pending.
+
+## Phase 13 security audit — 29 December 2026
+
+- Owner-supplied output confirms migration markers 027 and 028 and their relevant function definitions/grants. Do not rerun the Phase 12.4 installer or repair 027. Synthetic Recycle Bin listing/deletion still needs owner testing.
+- Hosted Auth configuration, database grants/RLS, private Storage policies, role revocation, cross-user session behavior, and Super Admin lifecycle acceptance remain unverified in this workspace. Use isolated synthetic identities and run the read-only verifier before any repair.
+- The backup workflow remains disabled. The revised script enumerates every private bucket, but no scheduled backup, failure alert or full database-plus-object restore has run.
+- A repository-wide Gitleaks/TruffleHog scan could not run because neither scanner is installed. The `.env.example` token-shaped stray line was removed; `.env.local` remains ignored and its values were not recorded.
+- Owner supplied the enabled `audit_logs_immutable` trigger definition (`tgenabled = O`). CSP and request-boundary checks pass locally. Production CDN/header behavior, authenticated same-origin PDF previews, provider-wide rate limits, and production performance remain staging/owner checks.

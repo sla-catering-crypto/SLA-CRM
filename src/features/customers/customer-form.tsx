@@ -1,7 +1,11 @@
 "use client";
 
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
+
+import { PreservedForm } from "@/components/preserved-form";
+
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button, InlineNotification, TextArea, TextInput } from "@carbon/react";
 import { FormSection, PageContainer, PageHeader } from "@/components/page-layout";
 import { saveCustomer, type CustomerActionState } from "./actions";
@@ -18,7 +22,7 @@ export function CustomerForm({ customerId = "", revision, requestId, initialValu
   existingCustomers?: { id: string; customerCode: string; fullName: string; mobile: string; normalizedMobile: string }[];
 }) {
   const [mobileValue, setMobileValue] = useState(initialValues.mobile);
-  const [state, action, pending] = useActionState(saveCustomer, initialState);
+  const [state, action, pending] = useSafeActionState(saveCustomer, initialState);
   const digits = mobileValue.replace(/\D/g, "").replace(/^91(?=[6-9]\d{9}$)/, "");
   const duplicateSuggestions = mode === "create" && digits.length >= 7
     ? existingCustomers.filter((customer) => customer.normalizedMobile.includes(digits)).slice(0, 5)
@@ -28,7 +32,7 @@ export function CustomerForm({ customerId = "", revision, requestId, initialValu
       <PageHeader title={mode === "create" ? "New customer" : "Edit customer"} current={mode === "create" ? "New customer" : "Edit customer"} description="Customer contact details are available only to the authorized owner." />
       {state.message ? <InlineNotification kind={state.ok ? "success" : "error"} lowContrast hideCloseButton title={state.ok ? "Saved" : "Unable to save customer"} subtitle={state.message} /> : null}
       {state.ok && state.customerId ? <p><Link href={`/customers/${state.customerId}`}>Open customer details</Link></p> : null}
-      <form action={action}>
+      <PreservedForm action={action}>
         <input type="hidden" name="customer_id" value={customerId} />
         <input type="hidden" name="revision" value={revision ?? ""} />
         <input type="hidden" name="request_id" value={requestId} />
@@ -46,7 +50,7 @@ export function CustomerForm({ customerId = "", revision, requestId, initialValu
           <Button type="submit" disabled={pending}>{pending ? "Saving…" : mode === "create" ? "Create customer" : "Save changes"}</Button>
           <Button kind="tertiary" as={Link} href="/customers">Cancel</Button>
         </div>
-      </form>
+      </PreservedForm>
     </div>
   </PageContainer>;
 }

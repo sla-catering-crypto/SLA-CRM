@@ -49,15 +49,15 @@ async function databaseBackup() {
   return { iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64"), sha256: digest.digest("hex") };
 }
 
-async function listObjects(prefix = "") {
+async function listObjects(bucketId, prefix = "") {
   const paths = [];
   for (let offset = 0; ; offset += 100) {
-    const { data, error } = await supabase.storage.from("sla-private-bills").list(prefix, { limit: 100, offset });
+    const { data, error } = await supabase.storage.from(bucketId).list(prefix, { limit: 100, offset });
     if (error) throw new Error("Private object listing failed.");
     for (const item of data ?? []) {
       const path = prefix ? `${prefix}/${item.name}` : item.name;
       if (item.id) paths.push(path);
-      else paths.push(...await listObjects(path));
+      else paths.push(...await listObjects(bucketId, path));
     }
     if (!data || data.length < 100) break;
   }
@@ -66,17 +66,22 @@ async function listObjects(prefix = "") {
 
 try {
   const database = await databaseBackup();
+  const { data: buckets, error: bucketError } = await supabase.storage.listBuckets();
+  if (bucketError || !buckets) throw new Error("Private Storage bucket inventory failed.");
+  const privateBuckets = buckets.filter((bucket) => bucket.public === false).map((bucket) => bucket.id).sort();
   const objects = [];
-  for (const path of await listObjects()) {
-    const { data, error } = await supabase.storage.from("sla-private-bills").download(path);
-    if (error || !data) throw new Error("Private object download failed.");
-    const file = `${randomBytes(16).toString("hex")}.enc`;
-    const bytes = Buffer.from(await data.arrayBuffer());
-    objects.push({ path, file, ...await encryptBuffer(bytes, file) });
+  for (const bucketId of privateBuckets) {
+    for (const path of await listObjects(bucketId)) {
+      const { data, error } = await supabase.storage.from(bucketId).download(path);
+      if (error || !data) throw new Error("Private object download failed.");
+      const file = `${randomBytes(16).toString("hex")}.enc`;
+      const bytes = Buffer.from(await data.arrayBuffer());
+      objects.push({ bucketId, path, file, ...await encryptBuffer(bytes, file) });
+    }
   }
-  const manifest = Buffer.from(JSON.stringify({ createdAt: new Date().toISOString(), database, objects }));
+  const manifest = Buffer.from(JSON.stringify({ format: 2, createdAt: new Date().toISOString(), privateBuckets, database, objects }));
   const manifestMeta = await encryptBuffer(manifest, "manifest.enc");
-  await writeFile(join(directory, "complete.json"), JSON.stringify({ format: 1, manifest: manifestMeta, objectCount: objects.length }), { mode: 0o600 });
+  await writeFile(join(directory, "complete.json"), JSON.stringify({ format: 2, manifest: manifestMeta, privateBucketCount: privateBuckets.length, objectCount: objects.length }), { mode: 0o600 });
   // Output the directory path only; no credentials, object paths or business data.
   process.stdout.write(`${directory}\n`);
 } catch (error) {

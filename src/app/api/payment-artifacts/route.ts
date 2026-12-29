@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSameOriginRequest, readBoundedFormData } from "@/lib/security/request-boundaries";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,7 @@ function imageExtension(type: string, bytes: Uint8Array): "png" | "jpg" | "webp"
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ ok: false, message: "This upload must come from the SLA CRM application." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return NextResponse.json({ ok: false, message: "Sign in to upload a payment image." }, { status: 401 });
@@ -21,10 +23,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "An active Super Admin MFA session is required." }, { status: 403 });
   }
 
-  let form: FormData;
-  try { form = await request.formData(); } catch { return NextResponse.json({ ok: false, message: "Choose a valid image file." }, { status: 400 }); }
-  const file = form.get("file");
-  const kind = form.get("kind");
+  const form = await readBoundedFormData(request, 5 * 1024 * 1024 + 64 * 1024);
+  if (!form.ok) return NextResponse.json({ ok: false, message: form.reason === "too_large" ? "Images must be no larger than 5 MB." : "Choose a valid image file." }, { status: form.reason === "too_large" ? 413 : 400, headers: { "Cache-Control": "no-store" } });
+  const file = form.value.get("file");
+  const kind = form.value.get("kind");
   if (!(file instanceof File) || (kind !== "upi" && kind !== "proofs")) {
     return NextResponse.json({ ok: false, message: "Choose a valid QR or payment proof image." }, { status: 400 });
   }
@@ -37,5 +39,5 @@ export async function POST(request: Request) {
   const path = `${auth.user.id}/${kind}/${randomUUID()}.${extension}`;
   const { error } = await supabase.storage.from("payment-artifacts").upload(path, bytes, { contentType: file.type, upsert: false });
   if (error) return NextResponse.json({ ok: false, message: "Private image upload failed. Check Storage migration and try again." }, { status: 503 });
-  return NextResponse.json({ ok: true, path });
+  return NextResponse.json({ ok: true, path }, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
